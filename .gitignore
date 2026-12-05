@@ -9,3 +9,9 @@ __pycache__/
 .alethe/
 .env
 .env.local
+data/
+*.db
+*.db-shm
+*.db-wal
+test-results/
+playwright-report/

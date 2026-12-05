@@ -1,0 +1,33 @@
+{
+  "name": "banco-de-horas",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Registro de ponto e banco de horas: API Node.js/Express + SQLite (node:sqlite) e interface web.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/server/server.js",
+    "start": "node --env-file-if-exists=.env src/server/server.js",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
+    "test:e2e": "playwright test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "importar": "node --env-file-if-exists=.env src/cli/importar.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "pdfkit": "^0.21.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
+  }
+}
