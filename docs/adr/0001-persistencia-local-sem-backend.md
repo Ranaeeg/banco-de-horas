@@ -1,6 +1,6 @@
 # ADR 0001 — Aplicação web sem backend, com persistência no navegador
 
-- **Status:** aceita
+- **Status:** substituída pela [ADR 0002](0002-backend-node-express-sqlite.md)
 - **Data:** 2026-12-05
 
 ## Contexto
