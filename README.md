@@ -5,18 +5,32 @@ diário de atividades e relatórios diário, semanal e mensal, com exportação 
 
 ## Como rodar
 
-Não precisa instalar nada.
+Requer Node.js 24 ou mais novo. Na primeira vez, na pasta do projeto:
 
-1. Abra a pasta do projeto.
-2. Dê dois cliques em **`index.html`** (abre no navegador padrão: Chrome, Edge ou Firefox atuais).
-3. No primeiro acesso, cadastre o **administrador**. Pronto.
+```
+npm install
+copy .env.example .env
+npm run atalhos
+```
 
-> Dica: crie um atalho/favorito para o `index.html`. Os dados ficam salvos no navegador e
-> continuam lá ao fechar e reabrir.
+`npm run atalhos` (Windows) cria:
 
-**Opcional (servidor local):** se preferir acessar por `http://`, qualquer servidor estático
-serve, por exemplo `npx serve .` ou `python -m http.server`. Atenção: os dados ficam guardados
-por endereço, então `file://` e `http://localhost` têm bases separadas (use o backup para migrar).
+- **Banco de Horas** na área de trabalho e no Menu Iniciar: abre o sistema numa janela própria,
+  subindo o servidor antes se ele não estiver rodando;
+- **Banco de Horas (servidor)** na pasta Inicializar: sobe o servidor em segundo plano, sem
+  janela, sempre que você entra no Windows.
+
+No dia a dia basta clicar no atalho. No primeiro acesso, cadastre o **administrador**.
+
+| Comando                       | O que faz                                             |
+| ----------------------------- | ----------------------------------------------------- |
+| `npm start`                   | Sobe o servidor no terminal (http://127.0.0.1:3000)   |
+| `npm run dev`                 | Igual, reiniciando sozinho a cada alteração no código |
+| `npm run parar`               | Para o servidor que está rodando em segundo plano     |
+| `npm run atalhos -- -Remover` | Remove os atalhos                                     |
+
+Os dados ficam em `data/banco-de-horas.db` (faça backup copiando o arquivo) e os registros do
+servidor em segundo plano em `data/logs/`.
 
 ## Funcionalidades
 
