@@ -17,7 +17,7 @@ export default [
     },
   },
   // Servidor, linha de comando, testes e configurações rodam no Node.
-  { files: ['src/**', 'test/**', 'e2e/**', '*.config.js'], languageOptions: { globals: globals.node } },
+  { files: ['src/**', 'test/**', 'e2e/**', 'scripts/**', '*.config.js'], languageOptions: { globals: globals.node } },
   // Interface roda no navegador.
   { files: ['public/**'], languageOptions: { globals: globals.browser } },
   // Domínio compartilhado: não pode depender de APIs específicas de Node nem do navegador.

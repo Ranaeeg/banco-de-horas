@@ -1,98 +1,155 @@
-# Banco de Horas — Registro de Ponto
+# Banco de Horas
 
-Sistema web para registro de ponto (entrada, intervalo e saída), controle de banco de horas,
-diário de atividades e relatórios diário, semanal e mensal, com exportação em CSV e PDF.
+**Português** · [English](README.en.md)
 
-## Como rodar
+Sistema web de **registro de ponto e banco de horas** para pequenas equipes: o colaborador bate o
+ponto com um clique, acompanha o saldo em tempo real e pede correções; o administrador aprova
+ajustes, cadastra feriados e exporta relatórios em CSV e PDF. Roda num servidor Node.js com banco
+SQLite e funciona no computador e no celular.
 
-Requer Node.js 24 ou mais novo. Na primeira vez, na pasta do projeto:
+![Tela inicial do colaborador](docs/img/inicio.png)
 
-```
+## Como funciona
+
+### 1. Bater o ponto
+
+O colaborador entra com e-mail e senha e cai na tela **Início**. O botão grande registra, na
+ordem, **entrada → início do intervalo → fim do intervalo → saída**, sempre com o horário do
+servidor. O cartão _Hoje_ mostra as horas trabalhadas ao vivo e o progresso da jornada; o cartão
+_Banco de horas_ mostra o saldo acumulado (verde = crédito, vermelho = débito) e os saldos da
+semana e do mês. No mesmo lugar ele escreve o **relatório do dia** (atividades desenvolvidas).
+
+### 2. Corrigir um dia
+
+Esqueceu de bater o ponto? Na tela **Ponto** o colaborador vê os registros do mês e envia uma
+**solicitação de ajuste** com os horários corretos e o motivo.
+
+![Registro de ponto e solicitação de ajuste](docs/img/ponto.png)
+
+### 3. Aprovar ajustes
+
+O administrador vê cada pedido comparando o **registro atual** com o **proposto** e aprova ou
+rejeita (com justificativa). Toda alteração fica no histórico de auditoria do dia.
+
+![Solicitações de ajuste](docs/img/ajustes.png)
+
+### 4. Relatórios
+
+Relatórios **diário, semanal e mensal** por colaborador: horas trabalhadas × previstas, saldo do
+período, banco acumulado, situação de cada dia e atividades desenvolvidas. Exportação em **CSV**,
+**PDF** ou impressão.
+
+![Relatório semanal](docs/img/relatorios.png)
+
+### 5. Equipe e feriados
+
+O administrador cadastra os usuários (cargo, departamento, jornada diária, dias de trabalho, data
+de início e saldo inicial do banco, perfil de acesso) e os **feriados**, que zeram a jornada
+prevista do dia para todos.
+
+![Cadastro de usuários](docs/img/usuarios.png)
+
+<details>
+<summary><b>Mais telas</b>: login, feriados e celular</summary>
+
+|                   Login                    |                   Feriados                    |                       Celular                       |
+| :----------------------------------------: | :-------------------------------------------: | :-------------------------------------------------: |
+| <img src="docs/img/login.png" width="300"> | <img src="docs/img/feriados.png" width="300"> | <img src="docs/img/celular-inicio.png" width="160"> |
+
+</details>
+
+> As imagens usam dados fictícios e são geradas automaticamente com `npm run capturas`.
+
+## Instalação
+
+Requer **Node.js 24** ou mais novo.
+
+```bash
+git clone https://github.com/Ranaeeg/banco-de-horas.git
+cd banco-de-horas
 npm install
-copy .env.example .env
+cp .env.example .env      # no Windows: copy .env.example .env
+npm start
+```
+
+Abra **http://127.0.0.1:3000**. No primeiro acesso o sistema pede o cadastro do
+**administrador**, que depois cadastra os demais usuários.
+
+### Uso diário no Windows (sem abrir o terminal)
+
+```bash
 npm run atalhos
 ```
 
-`npm run atalhos` (Windows) cria:
+Cria o atalho **Banco de Horas** na área de trabalho e no Menu Iniciar (abre o sistema numa janela
+própria, subindo o servidor se preciso) e um item na pasta **Inicializar**, que sobe o servidor em
+segundo plano sempre que você entra no Windows. Depois disso, basta clicar no atalho.
 
-- **Banco de Horas** na área de trabalho e no Menu Iniciar: abre o sistema numa janela própria,
-  subindo o servidor antes se ele não estiver rodando;
-- **Banco de Horas (servidor)** na pasta Inicializar: sobe o servidor em segundo plano, sem
-  janela, sempre que você entra no Windows.
+### Comandos
 
-No dia a dia basta clicar no atalho. No primeiro acesso, cadastre o **administrador**.
+| Comando                           | O que faz                                                            |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `npm start`                       | Sobe o servidor                                                      |
+| `npm run dev`                     | Sobe o servidor e reinicia a cada alteração no código                |
+| `npm run atalhos`                 | Cria os atalhos do Windows (`-- -Remover` para desfazer)             |
+| `npm run parar`                   | Para o servidor que está rodando em segundo plano                    |
+| `npm run importar -- backup.json` | Importa um backup `.json` (inclusive da versão antiga, só-navegador) |
+| `npm test`                        | Testes de domínio e de API (`node:test`)                             |
+| `npm run test:e2e`                | Testes ponta a ponta no navegador (Playwright, desktop e celular)    |
+| `npm run capturas`                | Regenera as imagens deste README                                     |
+| `npm run lint` / `npm run format` | ESLint + Prettier                                                    |
 
-| Comando                       | O que faz                                             |
-| ----------------------------- | ----------------------------------------------------- |
-| `npm start`                   | Sobe o servidor no terminal (http://127.0.0.1:3000)   |
-| `npm run dev`                 | Igual, reiniciando sozinho a cada alteração no código |
-| `npm run parar`               | Para o servidor que está rodando em segundo plano     |
-| `npm run atalhos -- -Remover` | Remove os atalhos                                     |
+### Configuração (`.env`)
 
-Os dados ficam em `data/banco-de-horas.db` (faça backup copiando o arquivo) e os registros do
-servidor em segundo plano em `data/logs/`.
+| Variável                                      | Padrão                   | Para que serve                                               |
+| --------------------------------------------- | ------------------------ | ------------------------------------------------------------ |
+| `PORT` / `HOST`                               | `3000` / `127.0.0.1`     | Porta e interface; `0.0.0.0` libera o acesso pela rede local |
+| `DB_PATH`                                     | `data/banco-de-horas.db` | Arquivo do banco SQLite (backup = copiar o arquivo)          |
+| `TZ`                                          | `America/Sao_Paulo`      | Fuso que define "hoje" e o horário das batidas               |
+| `SESSION_TTL_HOURS`                           | `12`                     | Duração da sessão de login                                   |
+| `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `5` / `15`               | Limite de tentativas de login erradas                        |
+| `NODE_ENV=production`                         |                          | Atrás de HTTPS: liga cookie `Secure` e HSTS                  |
 
-## Funcionalidades
-
-| Área                   | O que faz                                                                                                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Início (dashboard)** | Status do dia, horas trabalhadas ao vivo, botão de bater ponto, saldo acumulado (verde/vermelho), saldo da semana e do mês, relatório do dia e últimos dias                         |
-| **Ponto**              | Lançamento e edição manual de horários e atividades de qualquer dia, tipo do dia (normal ou folga/feriado/abono), lista mensal                                                      |
-| **Relatórios**         | Diário, semanal (segunda a domingo) e mensal, por colaborador; horas trabalhadas × previstas, saldo do período, banco acumulado e atividades; exportação **CSV** e **Imprimir/PDF** |
-| **Usuários** (admin)   | Cadastro, edição e exclusão: nome, e-mail/login, senha, cargo, departamento, carga horária diária, início do banco, saldo inicial e perfil                                          |
-| **Perfil**             | Edição dos próprios dados e senha; administradores também fazem **backup/restauração**                                                                                              |
-
-### Regras de cálculo
+## Regras de cálculo
 
 - **Trabalhado** = (saída − entrada) − (fim do intervalo − início do intervalo).
-- **Previsto** = carga horária diária em dias úteis (segunda a sexta); 0 em fins de semana e em
-  dias marcados como _Folga / feriado / abono_.
-- **Saldo do dia** = trabalhado − previsto. Trabalho no fim de semana conta inteiro como crédito.
-- Dia útil passado **sem registro** conta como falta (saldo negativo da jornada).
-- O dia de **hoje** só entra no saldo depois do registro de saída (antes disso aparece como
-  "em andamento").
-- Dia passado com entrada mas **sem saída** não soma horas e gera um aviso no dashboard até ser
-  ajustado.
-- **Saldo acumulado** = saldo inicial + soma dos saldos desde a data de início do banco do usuário.
+- **Previsto** = jornada diária do usuário nos seus dias de trabalho; zero nos demais dias, em
+  **feriados** cadastrados e em dias marcados como _Folga / feriado / abono_.
+- **Saldo do dia** = trabalhado − previsto. Trabalho fora dos dias de trabalho conta inteiro como
+  crédito.
+- Dia de trabalho passado **sem registro** conta como falta.
+- O dia de **hoje** só entra no saldo depois da saída (até lá aparece "em andamento").
+- Dia passado com entrada mas **sem saída** não soma horas e gera aviso até ser ajustado.
+- **Banco acumulado** = saldo inicial + soma dos saldos desde a data de início do usuário.
 - Um intervalo por dia; jornadas que atravessam a meia-noite não são suportadas.
 
-### Validações
+**Validações:** horários sempre crescentes (entrada < intervalo < saída); sem lançamentos de
+horário em datas futuras; um registro por colaborador por dia; batida duplicada no mesmo minuto é
+bloqueada; e-mail único, senha com no mínimo 6 caracteres e sempre pelo menos um administrador.
 
-- Horários devem ser crescentes: entrada < início do intervalo < fim do intervalo < saída
-  (ex.: saída anterior à entrada é recusada).
-- Fim do intervalo exige início; saída com intervalo aberto é recusada.
-- Não é possível lançar horários em datas futuras (folgas futuras podem ser lançadas).
-- Um único registro por colaborador por dia: escolher uma data já registrada pede confirmação
-  para abrir o registro existente, e salvar por cima de um existente pede confirmação.
-- Bater o ponto duas vezes no mesmo minuto é bloqueado.
-- E-mail único, senha com no mínimo 6 caracteres, sempre pelo menos um administrador.
+## Segurança
 
-## Estrutura
+- Senhas com **bcrypt**; sessão em cookie `httpOnly` com expiração.
+- Limite de tentativas de login por IP + e-mail.
+- Perfis **Administrador** e **Colaborador**: o colaborador só vê os próprios dados e corrige o
+  ponto por solicitação; somente o administrador altera registros, usuários e feriados.
+- **Histórico de auditoria** de cada alteração de registro.
+- Cabeçalhos de segurança com Helmet; o servidor é a única fonte do horário das batidas.
+- Backup e restauração em _Perfil_ (administrador) ou copiando o arquivo do banco.
+
+## Arquitetura
 
 ```
-index.html                 Página única da aplicação
-css/styles.css             Estilos (tema claro/escuro automático, responsivo, impressão)
-js/constants.js            Constantes de domínio e todos os textos/mensagens
-js/domain/                 Regras puras: datas (time), cálculos (calc), validações
-js/data/storage.js         Persistência (localStorage) — única camada que acessa os dados
-js/services/               Autenticação e casos de uso (salvar ponto, bater ponto, usuários)
-js/ui/                     Componentes compartilhados (diálogo, avisos, formulário de usuário)
-js/views/                  Telas: login, dashboard, ponto, relatórios, usuários, perfil
-js/app.js                  Roteamento (#/rota) e inicialização
-tests/                     Testes automatizados das regras de negócio
-docs/adr/                  Decisões de arquitetura
+public/          Interface (HTML + CSS + JavaScript em módulos, sem build), servida pelo backend
+shared/          Regras de domínio usadas pelo servidor e pela interface (datas, cálculos, validações)
+src/server/      API REST: Express 5, SQLite (node:sqlite), serviços, repositórios e migrations
+src/cli/         Comando de importação de backups
+scripts/         Capturas do README e atalhos/inicialização do Windows
+test/            Testes de domínio e de API (node:test)
+e2e/             Testes ponta a ponta (Playwright)
+docs/adr/        Decisões de arquitetura
 ```
 
-## Testes
-
-Abra **`tests/index.html`** no navegador. O título mostra "TODOS OS TESTES PASSARAM" ou a lista
-de falhas. Cobrem cálculo de horas, saldos (diário, período e acumulado), faltas, folgas, dia em
-andamento, sequência de batidas e todas as validações de registro e de usuário.
-
-## Backup e segurança dos dados
-
-- Os dados ficam no navegador deste computador. **Limpar dados de navegação apaga o histórico.**
-- Em _Perfil → Backup dos dados_, exporte um `.json` periodicamente; use _Restaurar backup_ para
-  recuperar ou levar os dados a outro computador/navegador.
-- As senhas são guardadas com hash SHA-256 e sal, mas a proteção é local: para uso em rede com
-  controle de acesso real é necessário um backend (veja `docs/adr/0001-persistencia-local-sem-backend.md`).
+As decisões estão registradas em [ADR 0001](docs/adr/0001-persistencia-local-sem-backend.md) (versão
+original, só no navegador) e [ADR 0002](docs/adr/0002-backend-node-express-sqlite.md) (backend
+Node.js + SQLite).

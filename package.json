@@ -14,6 +14,7 @@
     "parar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/windows/parar.ps1",
     "test": "node --test --test-reporter=spec \"test/**/*.test.js\"",
     "test:e2e": "playwright test",
+    "capturas": "node scripts/capturas.js",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "importar": "node --env-file-if-exists=.env src/cli/importar.js"
