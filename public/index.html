@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Registro de ponto, banco de horas e relatórios de atividades." />
+    <title>Banco de Horas</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.4'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#app">Pular para o conteúdo</a>
+
+    <header id="app-header" class="app-header no-print" hidden>
+      <div class="header-inner">
+        <a class="brand" href="#/dashboard" aria-label="Banco de Horas — início">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span>Banco de Horas</span>
+        </a>
+        <nav id="main-nav" class="main-nav" aria-label="Navegação principal"></nav>
+        <div class="user-box">
+          <span id="current-user" class="muted"></span>
+          <button id="logout" class="btn small ghost" type="button">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app" class="container" tabindex="-1"></main>
+
+    <div id="toasts" class="toasts no-print" aria-live="polite"></div>
+
+    <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-message">
+      <form method="dialog">
+        <p id="confirm-message" data-message></p>
+        <div class="actions end">
+          <button class="btn ghost" value="cancel" type="submit">Cancelar</button>
+          <button class="btn primary" value="ok" type="submit" data-ok>Confirmar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="prompt-dialog" class="dialog" aria-labelledby="prompt-message">
+      <form method="dialog">
+        <label id="prompt-message"
+          ><span data-message></span>
+          <textarea name="value" rows="3" data-input></textarea>
+        </label>
+        <div class="actions end">
+          <button class="btn ghost" value="cancel" type="submit">Cancelar</button>
+          <button class="btn primary" value="ok" type="submit" data-ok>Confirmar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="history-dialog" class="dialog wide" aria-labelledby="history-title">
+      <div class="card-head">
+        <h2 id="history-title">Histórico de alterações</h2>
+        <form method="dialog"><button class="btn small ghost" type="submit">Fechar</button></form>
+      </div>
+      <div data-body></div>
+    </dialog>
+
+    <noscript><p class="container">Ative o JavaScript para usar o sistema.</p></noscript>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
