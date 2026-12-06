@@ -69,7 +69,13 @@ export function createBackupService({ repos, clock, config, entries }) {
   /** Grava um registro do backup; um erro de validação ganha a data para o usuário achar a linha. */
   function writeImportedEntry(userId, e, actor) {
     try {
-      entries.write({ userId, date: e.date, content: snapshot(entryFromBody(e)), actor, source: C.AUDIT_SOURCES.IMPORT });
+      entries.write({
+        userId,
+        date: e.date,
+        content: snapshot(entryFromBody(e)),
+        actor,
+        source: C.AUDIT_SOURCES.IMPORT,
+      });
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
       const where = typeof e.date === 'string' ? formatDateBR(e.date) : '?';
@@ -106,7 +112,9 @@ export function createBackupService({ repos, clock, config, entries }) {
         }
         const errors = validateUser(item.profile, repos.users.list());
         // A regra do último administrador vale para o banco final, verificada abaixo.
-        assertValid(errors.filter((e) => e !== MSG.lastAdmin).map((e) => `${item.profile.email || item.backupId}: ${e}`));
+        assertValid(
+          errors.filter((e) => e !== MSG.lastAdmin).map((e) => `${item.profile.email || item.backupId}: ${e}`),
+        );
         const user = {
           ...item.profile,
           ...item.password,
@@ -130,7 +138,13 @@ export function createBackupService({ repos, clock, config, entries }) {
       (data.holidays || []).forEach((h) => {
         if (!h || typeof h !== 'object' || repos.holidays.list().some((x) => x.date === h.date)) return;
         assertValid(validateHoliday(h, []));
-        repos.holidays.insert({ id: crypto.randomUUID(), date: h.date, name: h.name, scope: h.scope, createdAt: stamp });
+        repos.holidays.insert({
+          id: crypto.randomUUID(),
+          date: h.date,
+          name: h.name,
+          scope: h.scope,
+          createdAt: stamp,
+        });
         summary.holidays += 1;
       });
       return summary;

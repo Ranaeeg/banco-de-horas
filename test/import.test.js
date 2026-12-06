@@ -26,11 +26,47 @@ function legacyBackup() {
   });
   return {
     schemaVersion: 1,
-    users: [user('a1', 'Carla Antiga', 'carla@empresa.com', 'admin', 'senha-carla'), user('u1', 'Davi Antigo', 'davi@empresa.com', 'user', 'senha-davi')],
+    users: [
+      user('a1', 'Carla Antiga', 'carla@empresa.com', 'admin', 'senha-carla'),
+      user('u1', 'Davi Antigo', 'davi@empresa.com', 'user', 'senha-davi'),
+    ],
     entries: [
-      { id: 'e1', userId: 'u1', date: '2026-12-01', dayType: 'work', clockIn: '08:00', breakStart: '12:00', breakEnd: '13:00', clockOut: '17:00', activities: 'Migração', updatedAt: 'x' },
-      { id: 'e2', userId: 'u1', date: '2026-12-02', dayType: 'off', clockIn: null, breakStart: null, breakEnd: null, clockOut: null, activities: '', updatedAt: 'x' },
-      { id: 'e3', userId: 'a1', date: '2026-12-01', dayType: 'work', clockIn: '09:00', breakStart: null, breakEnd: null, clockOut: '18:00', activities: '', updatedAt: 'x' },
+      {
+        id: 'e1',
+        userId: 'u1',
+        date: '2026-12-01',
+        dayType: 'work',
+        clockIn: '08:00',
+        breakStart: '12:00',
+        breakEnd: '13:00',
+        clockOut: '17:00',
+        activities: 'Migração',
+        updatedAt: 'x',
+      },
+      {
+        id: 'e2',
+        userId: 'u1',
+        date: '2026-12-02',
+        dayType: 'off',
+        clockIn: null,
+        breakStart: null,
+        breakEnd: null,
+        clockOut: null,
+        activities: '',
+        updatedAt: 'x',
+      },
+      {
+        id: 'e3',
+        userId: 'a1',
+        date: '2026-12-01',
+        dayType: 'work',
+        clockIn: '09:00',
+        breakStart: null,
+        breakEnd: null,
+        clockOut: '18:00',
+        activities: '',
+        updatedAt: 'x',
+      },
     ],
   };
 }
@@ -70,8 +106,14 @@ describe('importação de backup', () => {
     const upgraded = ctx.repos.users.findByEmail('davi@empresa.com');
     assert.equal(upgraded.legacySalt, null);
     // Depois da conversão, a senha continua valendo (agora como bcrypt puro).
-    assert.equal((await ctx.client().post('/api/auth/login', { email: 'davi@empresa.com', password: 'senha-davi' })).status, 200);
-    assert.equal((await ctx.client().post('/api/auth/login', { email: 'davi@empresa.com', password: 'errada' })).status, 401);
+    assert.equal(
+      (await ctx.client().post('/api/auth/login', { email: 'davi@empresa.com', password: 'senha-davi' })).status,
+      200,
+    );
+    assert.equal(
+      (await ctx.client().post('/api/auth/login', { email: 'davi@empresa.com', password: 'errada' })).status,
+      401,
+    );
   });
 
   test('importar de novo não duplica: usuários pelo e-mail são mantidos e registros do mesmo dia substituídos', async () => {
@@ -142,7 +184,11 @@ describe('comando npm run importar', () => {
       assert.match(out, /2 usuário\(s\) criado\(s\), 0 já existente\(s\), 3 registro\(s\)/);
       assert.ok(fs.statSync(dbPath).size > 0);
       assert.throws(
-        () => execFileSync(process.execPath, ['src/cli/importar.js', path.join(dir, 'nao-existe.json')], { env, stdio: 'pipe' }),
+        () =>
+          execFileSync(process.execPath, ['src/cli/importar.js', path.join(dir, 'nao-existe.json')], {
+            env,
+            stdio: 'pipe',
+          }),
         (err) => err.status === 1 && /Arquivo não encontrado/.test(err.stderr.toString()),
       );
     } finally {

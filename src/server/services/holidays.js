@@ -1,6 +1,5 @@
 /* Cadastro de feriados (leitura para todos os usuários autenticados; alteração só por administradores). */
 import crypto from 'node:crypto';
-import { MSG } from '../../../shared/constants.js';
 import { validateHoliday } from '../../../shared/validation.js';
 import { assertValid, notFound } from '../errors.js';
 import { assertAdmin } from './policy.js';

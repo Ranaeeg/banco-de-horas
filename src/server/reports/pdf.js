@@ -81,8 +81,16 @@ function summary(doc, rep) {
   const y = doc.y;
   items.forEach(([label, value, color], i) => {
     const x = MARGIN + i * width;
-    doc.font(FONT).fontSize(8).fillColor(COLORS.muted).text(label, x, y, { width: width - 8 });
-    doc.font(FONT_BOLD).fontSize(14).fillColor(color).text(value, x, y + 22, { width: width - 8 });
+    doc
+      .font(FONT)
+      .fontSize(8)
+      .fillColor(COLORS.muted)
+      .text(label, x, y, { width: width - 8 });
+    doc
+      .font(FONT_BOLD)
+      .fontSize(14)
+      .fillColor(color)
+      .text(value, x, y + 22, { width: width - 8 });
   });
   doc.x = MARGIN;
   doc.y = y + 48;
@@ -122,11 +130,18 @@ export function reportToPdf(rep) {
       .font(FONT)
       .fontSize(8.5)
       .fillColor(COLORS.muted)
-      .text(`Hoje (em andamento): ${time.formatDuration(rep.totals.pendingWorked)} trabalhadas, ainda fora dos totais.`);
+      .text(
+        `Hoje (em andamento): ${time.formatDuration(rep.totals.pendingWorked)} trabalhadas, ainda fora dos totais.`,
+      );
     doc.moveDown(0.5);
   }
 
-  const header = () => drawRow(doc, COLUMNS.map((c) => c.title), { bold: true });
+  const header = () =>
+    drawRow(
+      doc,
+      COLUMNS.map((c) => c.title),
+      { bold: true },
+    );
   doc.font(FONT_BOLD).fontSize(11).fillColor(COLORS.text).text('Horários');
   doc.moveDown(0.3);
   header();

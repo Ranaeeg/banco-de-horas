@@ -2,7 +2,9 @@
 export function createSessionRepository(db) {
   const stmts = {
     insert: db.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)'),
-    findValid: db.prepare('SELECT token_hash, user_id, expires_at FROM sessions WHERE token_hash = ? AND expires_at > ?'),
+    findValid: db.prepare(
+      'SELECT token_hash, user_id, expires_at FROM sessions WHERE token_hash = ? AND expires_at > ?',
+    ),
     remove: db.prepare('DELETE FROM sessions WHERE token_hash = ?'),
     removeByUserExcept: db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?'),
     removeExpired: db.prepare('DELETE FROM sessions WHERE expires_at <= ?'),

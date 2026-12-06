@@ -6,7 +6,9 @@ export function createLogger(level = 'info') {
   const write = (name, stream) => (message, details) => {
     if (LEVELS[name] < threshold) return;
     const line = `${new Date().toISOString()} ${name.toUpperCase()} ${message}`;
-    stream(details === undefined ? line : `${line} ${details instanceof Error ? details.stack : JSON.stringify(details)}`);
+    stream(
+      details === undefined ? line : `${line} ${details instanceof Error ? details.stack : JSON.stringify(details)}`,
+    );
   };
   /* eslint-disable no-console -- este é o logger do projeto */
   return Object.freeze({

@@ -20,19 +20,19 @@ por endereço, então `file://` e `http://localhost` têm bases separadas (use o
 
 ## Funcionalidades
 
-| Área | O que faz |
-|---|---|
-| **Início (dashboard)** | Status do dia, horas trabalhadas ao vivo, botão de bater ponto, saldo acumulado (verde/vermelho), saldo da semana e do mês, relatório do dia e últimos dias |
-| **Ponto** | Lançamento e edição manual de horários e atividades de qualquer dia, tipo do dia (normal ou folga/feriado/abono), lista mensal |
-| **Relatórios** | Diário, semanal (segunda a domingo) e mensal, por colaborador; horas trabalhadas × previstas, saldo do período, banco acumulado e atividades; exportação **CSV** e **Imprimir/PDF** |
-| **Usuários** (admin) | Cadastro, edição e exclusão: nome, e-mail/login, senha, cargo, departamento, carga horária diária, início do banco, saldo inicial e perfil |
-| **Perfil** | Edição dos próprios dados e senha; administradores também fazem **backup/restauração** |
+| Área                   | O que faz                                                                                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Início (dashboard)** | Status do dia, horas trabalhadas ao vivo, botão de bater ponto, saldo acumulado (verde/vermelho), saldo da semana e do mês, relatório do dia e últimos dias                         |
+| **Ponto**              | Lançamento e edição manual de horários e atividades de qualquer dia, tipo do dia (normal ou folga/feriado/abono), lista mensal                                                      |
+| **Relatórios**         | Diário, semanal (segunda a domingo) e mensal, por colaborador; horas trabalhadas × previstas, saldo do período, banco acumulado e atividades; exportação **CSV** e **Imprimir/PDF** |
+| **Usuários** (admin)   | Cadastro, edição e exclusão: nome, e-mail/login, senha, cargo, departamento, carga horária diária, início do banco, saldo inicial e perfil                                          |
+| **Perfil**             | Edição dos próprios dados e senha; administradores também fazem **backup/restauração**                                                                                              |
 
 ### Regras de cálculo
 
 - **Trabalhado** = (saída − entrada) − (fim do intervalo − início do intervalo).
 - **Previsto** = carga horária diária em dias úteis (segunda a sexta); 0 em fins de semana e em
-  dias marcados como *Folga / feriado / abono*.
+  dias marcados como _Folga / feriado / abono_.
 - **Saldo do dia** = trabalhado − previsto. Trabalho no fim de semana conta inteiro como crédito.
 - Dia útil passado **sem registro** conta como falta (saldo negativo da jornada).
 - O dia de **hoje** só entra no saldo depois do registro de saída (antes disso aparece como
@@ -78,7 +78,7 @@ andamento, sequência de batidas e todas as validações de registro e de usuár
 ## Backup e segurança dos dados
 
 - Os dados ficam no navegador deste computador. **Limpar dados de navegação apaga o histórico.**
-- Em *Perfil → Backup dos dados*, exporte um `.json` periodicamente; use *Restaurar backup* para
+- Em _Perfil → Backup dos dados_, exporte um `.json` periodicamente; use _Restaurar backup_ para
   recuperar ou levar os dados a outro computador/navegador.
 - As senhas são guardadas com hash SHA-256 e sal, mas a proteção é local: para uso em rede com
   controle de acesso real é necessário um backend (veja `docs/adr/0001-persistencia-local-sem-backend.md`).

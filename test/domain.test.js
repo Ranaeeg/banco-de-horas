@@ -69,8 +69,14 @@ describe('cálculo de horas e saldo', () => {
     assert.equal(calc.dayResult(user, e.date, e, TODAY).status, C.STATUS.INCOMPLETE);
   });
   test('saldo do dia é positivo com hora extra e negativo com saída antecipada', () => {
-    assert.equal(calc.dayResult(user, '2026-12-01', entry('2026-12-01', '08:00', '12:00', '13:00', '18:00'), TODAY).balance, 60);
-    assert.equal(calc.dayResult(user, '2026-12-02', entry('2026-12-02', '08:00', '12:00', '13:00', '15:30'), TODAY).balance, -90);
+    assert.equal(
+      calc.dayResult(user, '2026-12-01', entry('2026-12-01', '08:00', '12:00', '13:00', '18:00'), TODAY).balance,
+      60,
+    );
+    assert.equal(
+      calc.dayResult(user, '2026-12-02', entry('2026-12-02', '08:00', '12:00', '13:00', '15:30'), TODAY).balance,
+      -90,
+    );
   });
   test('dia útil passado sem registro conta como falta (saldo negativo da jornada)', () => {
     assert.equal(calc.dayResult(user, '2026-12-03', null, TODAY).balance, -480);
@@ -78,7 +84,10 @@ describe('cálculo de horas e saldo', () => {
   test('folga/feriado não gera débito e trabalho no fim de semana é todo crédito', () => {
     const off = entry('2026-12-03', null, null, null, null, C.DAY_TYPES.OFF);
     assert.equal(calc.dayResult(user, '2026-12-03', off, TODAY).balance, 0);
-    assert.equal(calc.dayResult(user, '2026-12-05', entry('2026-12-05', '09:00', null, null, '11:00'), '2026-12-05').balance, 120);
+    assert.equal(
+      calc.dayResult(user, '2026-12-05', entry('2026-12-05', '09:00', null, null, '11:00'), '2026-12-05').balance,
+      120,
+    );
   });
   test('dia de hoje só entra no saldo após a saída', () => {
     const open = calc.dayResult(user, TODAY, entry(TODAY, '08:00', null, null, null), TODAY, 600);
@@ -121,12 +130,22 @@ describe('feriados e dias de trabalho configuráveis', () => {
     assert.deepEqual([r.expected, r.balance, r.holiday], [0, 0, 'Feriado municipal']);
   });
   test('trabalho em feriado conta inteiro como crédito', () => {
-    const r = calc.dayResult(user, '2026-12-03', entry('2026-12-03', '08:00', null, null, '12:00'), TODAY, null, holidays);
+    const r = calc.dayResult(
+      user,
+      '2026-12-03',
+      entry('2026-12-03', '08:00', null, null, '12:00'),
+      TODAY,
+      null,
+      holidays,
+    );
     assert.equal(r.balance, 240);
   });
   test('feriado entra no saldo acumulado', () => {
     // 01 e 02 com jornada cheia; 03 é feriado sem registro: saldo zero em vez de -8h.
-    const entries = [entry('2026-12-01', '08:00', null, null, '16:00'), entry('2026-12-02', '08:00', null, null, '16:00')];
+    const entries = [
+      entry('2026-12-01', '08:00', null, null, '16:00'),
+      entry('2026-12-02', '08:00', null, null, '16:00'),
+    ];
     assert.equal(calc.accumulatedBalance(user, entries, '2026-12-03', TODAY, holidays), 0);
     assert.equal(calc.accumulatedBalance(user, entries, '2026-12-03', TODAY), -480);
   });
@@ -161,7 +180,9 @@ describe('validação de registros', () => {
   });
   test('rejeita horário com formato inválido e tipo de dia desconhecido', () => {
     assert.equal(validateEntry(entry('2026-12-01', '25:00', null, null, null), TODAY).length, 1);
-    assert.deepEqual(validateEntry(entry('2026-12-01', null, null, null, null, 'feriado'), TODAY), [MSG.invalidDayType]);
+    assert.deepEqual(validateEntry(entry('2026-12-01', null, null, null, null, 'feriado'), TODAY), [
+      MSG.invalidDayType,
+    ]);
   });
   test('rejeita data inexistente', () => {
     assert.deepEqual(validateEntry(entry('2026-02-30', null, null, null, null), TODAY), [MSG.invalidDate]);

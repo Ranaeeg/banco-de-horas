@@ -29,7 +29,9 @@ export const snapshot = (entry) => Object.fromEntries(ENTRY_FIELDS.map((f) => [f
 /** Converte o corpo recebido em um registro completo: horário vazio vira null, texto é aparado. */
 export function entryFromBody(body) {
   const source = body && typeof body === 'object' ? body : {};
-  const times = Object.fromEntries(PUNCH_FIELDS.map((f) => [f, source[f] === '' || source[f] == null ? null : source[f]]));
+  const times = Object.fromEntries(
+    PUNCH_FIELDS.map((f) => [f, source[f] === '' || source[f] == null ? null : source[f]]),
+  );
   return {
     ...blankEntry(),
     ...times,

@@ -58,7 +58,9 @@ export function createApiRouter({ services, config, clock }) {
 
   // Usuários
   api.get('/users', requireAdmin, (req, res) => res.json({ users: users.list(req.user) }));
-  api.post('/users', requireAdmin, async (req, res) => res.status(201).json({ user: await users.create(req.user, req.body) }));
+  api.post('/users', requireAdmin, async (req, res) =>
+    res.status(201).json({ user: await users.create(req.user, req.body) }),
+  );
   api.get('/users/:id', (req, res) => res.json({ user: users.get(req.user, req.params.id) }));
   api.put('/users/:id', async (req, res) =>
     res.json({ user: await users.update(req.user, req.params.id, req.body, sessionTokenHash(req)) }),
@@ -90,7 +92,9 @@ export function createApiRouter({ services, config, clock }) {
   api.get('/reports', (req, res) => res.json(reports.build(req.user, reportQuery(req))));
   api.get('/reports/csv', (req, res) => {
     const rep = reports.build(req.user, reportQuery(req));
-    res.type('text/csv; charset=utf-8').set('Content-Disposition', attachment(reportFilename(rep, C.REPORT_FORMATS.CSV)));
+    res
+      .type('text/csv; charset=utf-8')
+      .set('Content-Disposition', attachment(reportFilename(rep, C.REPORT_FORMATS.CSV)));
     res.send(reportToCsv(rep));
   });
   api.get('/reports/pdf', async (req, res) => {
@@ -102,7 +106,9 @@ export function createApiRouter({ services, config, clock }) {
 
   // Feriados
   api.get('/holidays', (_req, res) => res.json({ holidays: holidays.list() }));
-  api.post('/holidays', requireAdmin, (req, res) => res.status(201).json({ holiday: holidays.create(req.user, req.body) }));
+  api.post('/holidays', requireAdmin, (req, res) =>
+    res.status(201).json({ holiday: holidays.create(req.user, req.body) }),
+  );
   api.delete('/holidays/:id', requireAdmin, (req, res) => {
     holidays.remove(req.user, req.params.id);
     res.status(204).end();

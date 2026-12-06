@@ -50,7 +50,8 @@ describe('primeiro acesso e login', () => {
   test('após o limite de tentativas o login fica bloqueado (429 com Retry-After), mesmo com a senha certa', async () => {
     const c = ctx.client();
     const email = 'alvo@empresa.com';
-    for (let i = 0; i < 3; i += 1) assert.equal((await c.post('/api/auth/login', { email, password: 'x' })).status, 401);
+    for (let i = 0; i < 3; i += 1)
+      assert.equal((await c.post('/api/auth/login', { email, password: 'x' })).status, 401);
     const blocked = await c.post('/api/auth/login', { email, password: 'x' });
     assert.equal(blocked.status, 429);
     assert.ok(Number(blocked.headers.get('retry-after')) > 0);
@@ -105,7 +106,10 @@ describe('permissões por perfil', () => {
     assert.equal((await ctx.worker.get(`/api/users/${ctx.workerUser.id}`)).status, 200);
     assert.equal((await ctx.worker.get(`/api/users/${ctx.adminUser.id}`)).status, 403);
     assert.equal((await ctx.worker.get(`/api/users/${ctx.adminUser.id}/entries?month=2026-12`)).status, 403);
-    assert.equal((await ctx.worker.get(`/api/reports?userId=${ctx.adminUser.id}&type=monthly&ref=2026-12`)).status, 403);
+    assert.equal(
+      (await ctx.worker.get(`/api/reports?userId=${ctx.adminUser.id}&type=monthly&ref=2026-12`)).status,
+      403,
+    );
   });
 
   test('colaborador edita o próprio perfil mas não consegue se promover nem mudar a jornada', async () => {

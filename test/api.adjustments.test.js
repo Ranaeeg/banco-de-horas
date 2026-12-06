@@ -23,7 +23,10 @@ describe('solicitação de ajuste', () => {
   test('pedido com horários inválidos ou sem motivo é recusado com as mensagens', async () => {
     const res = await ctx.worker.post('/api/adjustments', { ...proposal, clockOut: '07:00', reason: '' });
     assert.equal(res.status, 400);
-    assert.deepEqual(res.body.errors, [MSG.order('Saída (07:00)', 'Fim do intervalo (13:00)'), MSG.reasonRequired(C.MIN_REASON_LENGTH)]);
+    assert.deepEqual(res.body.errors, [
+      MSG.order('Saída (07:00)', 'Fim do intervalo (13:00)'),
+      MSG.reasonRequired(C.MIN_REASON_LENGTH),
+    ]);
   });
 
   test('colaborador envia o pedido; ele fica pendente e não altera o registro ainda', async () => {
@@ -53,7 +56,10 @@ describe('solicitação de ajuste', () => {
 
     const res = await ctx.admin.post(`/api/adjustments/${pending.id}/approve`);
     assert.equal(res.status, 200);
-    assert.deepEqual([res.body.adjustment.status, res.body.adjustment.reviewerName], [C.ADJUSTMENT_STATUS.APPROVED, ctx.adminUser.name]);
+    assert.deepEqual(
+      [res.body.adjustment.status, res.body.adjustment.reviewerName],
+      [C.ADJUSTMENT_STATUS.APPROVED, ctx.adminUser.name],
+    );
 
     const day = (await ctx.worker.get(`/api/users/${ctx.workerUser.id}/entries/2026-12-01`)).body;
     assert.equal(day.entry.clockOut, '17:00');
@@ -66,7 +72,11 @@ describe('solicitação de ajuste', () => {
   });
 
   test('rejeição exige motivo e não altera o registro', async () => {
-    const created = await ctx.worker.post('/api/adjustments', { ...proposal, clockOut: '19:00', reason: 'Fiquei até mais tarde.' });
+    const created = await ctx.worker.post('/api/adjustments', {
+      ...proposal,
+      clockOut: '19:00',
+      reason: 'Fiquei até mais tarde.',
+    });
     const { id } = created.body.adjustment;
     const noNote = await ctx.admin.post(`/api/adjustments/${id}/reject`, { note: '' });
     assert.deepEqual([noNote.status, noNote.body.errors], [400, [MSG.rejectNoteRequired]]);
@@ -77,7 +87,11 @@ describe('solicitação de ajuste', () => {
   });
 
   test('colaborador cancela o próprio pedido pendente, mas não o de outra pessoa', async () => {
-    const created = await ctx.worker.post('/api/adjustments', { ...proposal, date: '2026-12-02', reason: 'Saí mais cedo.' });
+    const created = await ctx.worker.post('/api/adjustments', {
+      ...proposal,
+      date: '2026-12-02',
+      reason: 'Saí mais cedo.',
+    });
     const { id } = created.body.adjustment;
     assert.equal((await ctx.admin.del(`/api/adjustments/${id}`)).status, 404);
     assert.equal((await ctx.worker.del(`/api/adjustments/${id}`)).status, 204);

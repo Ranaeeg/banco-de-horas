@@ -49,7 +49,12 @@ export function migrate(db) {
     name TEXT NOT NULL,
     applied_at TEXT NOT NULL
   )`);
-  const applied = new Set(db.prepare('SELECT version FROM schema_migrations').all().map((r) => r.version));
+  const applied = new Set(
+    db
+      .prepare('SELECT version FROM schema_migrations')
+      .all()
+      .map((r) => r.version),
+  );
   const pending = listMigrations().filter((m) => !applied.has(m.version));
   pending.forEach(({ version, file }) => {
     const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');

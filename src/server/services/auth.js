@@ -13,8 +13,7 @@ const MS_PER_MINUTE = 60 * MS_PER_SECOND;
 export const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 
 /** Hash da versão só-navegador (ADR 0001): SHA-256 em hexadecimal de "sal:senha". */
-export const legacySha256 = (salt, password) =>
-  crypto.createHash('sha256').update(`${salt}:${password}`).digest('hex');
+export const legacySha256 = (salt, password) => crypto.createHash('sha256').update(`${salt}:${password}`).digest('hex');
 
 export function createAuthService({ repos, clock, config }) {
   const limiter = createLoginLimiter({

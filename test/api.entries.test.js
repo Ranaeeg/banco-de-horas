@@ -157,14 +157,25 @@ describe('relatórios e feriados', () => {
   test('relatório semanal: totais calculados no servidor (sexta sem registro conta como falta)', async () => {
     const res = await ctx.worker.get(`/api/reports?${query}`);
     assert.equal(res.status, 200);
-    assert.deepEqual(res.body.period, { from: '2026-11-30', to: '2026-12-06', title: 'Semana de 30/11/2026 a 06/12/2026' });
-    assert.deepEqual([res.body.totals.worked, res.body.totals.expected, res.body.totals.balance], [4 * 510, 5 * 480, -360]);
+    assert.deepEqual(res.body.period, {
+      from: '2026-11-30',
+      to: '2026-12-06',
+      title: 'Semana de 30/11/2026 a 06/12/2026',
+    });
+    assert.deepEqual(
+      [res.body.totals.worked, res.body.totals.expected, res.body.totals.balance],
+      [4 * 510, 5 * 480, -360],
+    );
     assert.equal(res.body.rows.find((r) => r.date === '2026-12-04').situation, 'Falta');
     assert.equal(res.body.visibleRows.length, 6); // até hoje (sábado); domingo é futuro
   });
 
   test('feriado cadastrado zera a jornada prevista e vale para o relatório na hora', async () => {
-    const created = await ctx.admin.post('/api/holidays', { date: '2026-12-04', name: 'Aniversário da cidade', scope: 'municipal' });
+    const created = await ctx.admin.post('/api/holidays', {
+      date: '2026-12-04',
+      name: 'Aniversário da cidade',
+      scope: 'municipal',
+    });
     assert.equal(created.status, 201);
     const res = await ctx.worker.get(`/api/reports?${query}`);
     assert.deepEqual([res.body.totals.expected, res.body.totals.balance], [4 * 480, 120]);
@@ -174,7 +185,10 @@ describe('relatórios e feriados', () => {
   test('feriado: duplicado na mesma data dá 400 e colaborador não cadastra', async () => {
     const dup = await ctx.admin.post('/api/holidays', { date: '2026-12-04', name: 'Outro', scope: 'national' });
     assert.deepEqual([dup.status, dup.body.errors], [400, [MSG.holidayTaken]]);
-    assert.equal((await ctx.worker.post('/api/holidays', { date: '2026-12-25', name: 'Natal', scope: 'national' })).status, 403);
+    assert.equal(
+      (await ctx.worker.post('/api/holidays', { date: '2026-12-25', name: 'Natal', scope: 'national' })).status,
+      403,
+    );
     assert.equal((await ctx.worker.get('/api/holidays')).body.holidays.length, 1);
   });
 

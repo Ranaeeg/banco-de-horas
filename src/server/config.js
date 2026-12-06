@@ -20,7 +20,8 @@ function intFrom(env, name) {
   const raw = env[name];
   if (raw === undefined || raw === '') return DEFAULTS[name];
   const value = Number(raw);
-  if (!Number.isInteger(value) || value <= 0) throw new Error(`Configuração inválida: ${name}=${raw} (esperado inteiro positivo).`);
+  if (!Number.isInteger(value) || value <= 0)
+    throw new Error(`Configuração inválida: ${name}=${raw} (esperado inteiro positivo).`);
   return value;
 }
 

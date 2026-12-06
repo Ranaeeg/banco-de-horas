@@ -16,7 +16,9 @@ if (applied.length) logger.info(`Migrations aplicadas: ${applied.join(', ')}`);
 const { app } = createApp({ db, config, logger });
 const server = app.listen(config.port, config.host, () => {
   const { port } = server.address();
-  logger.info(`Banco de Horas em http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${port} (fuso ${config.timeZone})`);
+  logger.info(
+    `Banco de Horas em http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${port} (fuso ${config.timeZone})`,
+  );
 });
 
 function shutdown(signal) {
