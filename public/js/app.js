@@ -21,6 +21,27 @@ const ROUTES = Object.freeze({
   perfil: { view: profile, label: 'Perfil', admin: false },
 });
 const DEFAULT_ROUTE = 'dashboard';
+const PRESENCE_URL = '/api/presenca';
+const PRESENCE_INTERVAL_MS = 30_000;
+
+let presenceTimer;
+
+async function sendPresence() {
+  try {
+    await fetch(PRESENCE_URL, { method: 'POST', keepalive: true });
+  } catch {
+    // A próxima tentativa ocorre no próximo intervalo.
+  }
+}
+
+window.addEventListener('pageshow', () => {
+  void sendPresence();
+  presenceTimer = window.setInterval(sendPresence, PRESENCE_INTERVAL_MS);
+});
+window.addEventListener('pagehide', () => {
+  window.clearInterval(presenceTimer);
+  navigator.sendBeacon(PRESENCE_URL);
+});
 
 const state = { me: null, needsSetup: false };
 let cleanups = [];

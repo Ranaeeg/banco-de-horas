@@ -41,6 +41,8 @@ export function createApp({ db, config, logger, clock = systemClock }) {
     res.set('Cache-Control', 'no-store');
     next();
   });
+  // A presença aceita POST vazio (inclusive sendBeacon) e não consulta a sessão.
+  app.post('/api/presenca', (_req, res) => res.status(204).end());
   app.use('/api', requireJson);
   app.use('/api/backup/import', express.json({ limit: BACKUP_JSON_LIMIT }));
   app.use('/api', express.json({ limit: JSON_LIMIT }));

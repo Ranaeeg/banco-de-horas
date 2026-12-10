@@ -84,9 +84,14 @@ who then registers the other users.
 npm run atalhos
 ```
 
-Creates a **Banco de Horas** shortcut on the desktop and in the Start Menu (opens the app in its own
-window, starting the server if needed) and a **Startup** entry that starts the server in the
-background whenever you sign in to Windows. After that, just click the shortcut.
+Builds the launcher and creates a **Banco de Horas** shortcut on the desktop and in the Start
+Menu. Installation removes the old **Startup** shortcut. Clicking the shortcut starts the server
+without a console window and opens the app in Edge or the default browser.
+
+The page sends presence pings while open. The server started by the shortcut shuts down after
+three minutes without activity. Set `IDLE_SHUTDOWN_MINUTES` in `.env` to change the timeout (use
+`0` to disable it). After installation, you can also run `scripts/windows/iniciar.ps1 -Abrir` from
+PowerShell.
 
 ### Commands
 

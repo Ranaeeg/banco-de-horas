@@ -81,9 +81,13 @@ Abra **http://127.0.0.1:3000**. No primeiro acesso o sistema pede o cadastro do
 npm run atalhos
 ```
 
-Cria o atalho **Banco de Horas** na área de trabalho e no Menu Iniciar (abre o sistema numa janela
-própria, subindo o servidor se preciso) e um item na pasta **Inicializar**, que sobe o servidor em
-segundo plano sempre que você entra no Windows. Depois disso, basta clicar no atalho.
+Compila o lançador e cria o atalho **Banco de Horas** na área de trabalho e no Menu Iniciar. A
+instalação remove o atalho antigo da pasta **Inicializar**. Ao clicar, o lançador sobe o servidor
+sem janela de terminal e abre o sistema no Edge ou no navegador padrão.
+
+Enquanto a página estiver aberta, ela envia sinais de presença. O servidor iniciado pelo atalho
+encerra após três minutos sem atividade. Ajuste `IDLE_SHUTDOWN_MINUTES` no `.env` (use `0` para
+desativar). Para iniciar pelo PowerShell, use `scripts/windows/iniciar.ps1 -Abrir` após a instalação.
 
 ### Comandos
 

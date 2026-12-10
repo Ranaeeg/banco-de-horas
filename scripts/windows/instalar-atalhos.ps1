@@ -1,14 +1,15 @@
 ﻿<#
   Cria os atalhos do Banco de Horas neste computador (rode uma vez: npm run atalhos):
     - Área de trabalho e Menu Iniciar: "Banco de Horas" sobe o servidor (se preciso) e abre o sistema.
-    - Inicializar do Windows: sobe o servidor em segundo plano ao entrar no Windows.
+  Remove o atalho antigo da pasta Inicializar, se existir.
   Para desfazer: npm run atalhos -- -Remover
 #>
 param([switch]$Remover)
 
 $ErrorActionPreference = 'Stop'
 $nome = 'Banco de Horas'
-$iniciar = Join-Path $PSScriptRoot 'iniciar.ps1'
+$lancador = Join-Path $PSScriptRoot 'BancoDeHoras.exe'
+$fonte = Join-Path $PSScriptRoot 'BancoDeHoras.cs'
 $icone = Join-Path $PSScriptRoot 'banco-de-horas.ico'
 
 $destinos = @{
@@ -42,19 +43,27 @@ if (-not (Test-Path $icone)) {
   $fs.Close()
 }
 
-# conhost --headless roda o PowerShell sem piscar janela; -WindowStyle Hidden é o reserva.
+$csc = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+if (-not (Test-Path -LiteralPath $csc)) {
+  $csc = Join-Path $env:SystemRoot 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
+}
+if (-not (Test-Path -LiteralPath $csc)) { throw 'Compilador C# do .NET Framework não encontrado.' }
+& $csc /nologo /target:winexe "/win32icon:$icone" "/out:$lancador" $fonte
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao compilar o lançador do Banco de Horas.' }
+
+if (Test-Path -LiteralPath $destinos.Startup) {
+  Remove-Item -LiteralPath $destinos.Startup
+  Write-Host "Removido: $($destinos.Startup)"
+}
+
 $shell = New-Object -ComObject WScript.Shell
-function New-Atalho($caminho, $argsExtras, $descricao) {
+foreach ($caminho in @($destinos.Desktop, $destinos.Menu)) {
   $lnk = $shell.CreateShortcut($caminho)
-  $lnk.TargetPath = Join-Path $env:SystemRoot 'System32\conhost.exe'
-  $lnk.Arguments = "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$iniciar`" $argsExtras".Trim()
+  $lnk.TargetPath = $lancador
+  $lnk.Arguments = ''
   $lnk.WorkingDirectory = $PSScriptRoot
   $lnk.IconLocation = $icone
-  $lnk.Description = $descricao
+  $lnk.Description = 'Abre o Banco de Horas'
   $lnk.Save()
   Write-Host "Criado: $caminho"
 }
-
-New-Atalho $destinos.Desktop '-Abrir' 'Abre o Banco de Horas'
-New-Atalho $destinos.Menu '-Abrir' 'Abre o Banco de Horas'
-New-Atalho $destinos.Startup '' 'Inicia o servidor do Banco de Horas ao entrar no Windows'

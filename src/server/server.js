@@ -3,7 +3,7 @@ import { loadConfig } from './config.js';
 import { migrate, openDatabase } from './db/database.js';
 import { createLogger } from './logger.js';
 
-const config = loadConfig();
+const config = loadConfig(process.env, { idleShutdown: process.argv.includes('--encerrar-ocioso') });
 // O fuso define "hoje" e o horário das batidas; precisa valer antes de qualquer cálculo de data.
 process.env.TZ = config.timeZone;
 const logger = createLogger(config.logLevel);
@@ -15,18 +15,40 @@ if (applied.length) logger.info(`Migrations aplicadas: ${applied.join(', ')}`);
 
 const { app } = createApp({ db, config, logger });
 const server = app.listen(config.port, config.host, () => {
+  armIdleTimer();
   const { port } = server.address();
   logger.info(
     `Banco de Horas em http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${port} (fuso ${config.timeZone})`,
   );
 });
 
-function shutdown(signal) {
-  logger.info(`${signal} recebido, encerrando...`);
-  server.close(() => {
-    db.close();
-    process.exit(0);
+let idleTimer;
+let activeRequests = 0;
+let shuttingDown = false;
+
+function armIdleTimer() {
+  if (shuttingDown || !config.idleShutdownMs || activeRequests) return;
+  idleTimer = setTimeout(() => shutdown('Ociosidade'), config.idleShutdownMs);
+}
+
+if (config.idleShutdownMs) {
+  // Registra a atividade antes do Express, inclusive para arquivos estáticos e respostas de erro.
+  server.prependListener('request', (_req, res) => {
+    clearTimeout(idleTimer);
+    activeRequests += 1;
+    res.once('close', () => {
+      activeRequests -= 1;
+      armIdleTimer();
+    });
   });
+}
+
+function shutdown(reason) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  clearTimeout(idleTimer);
+  logger.info(`${reason}: encerrando o servidor...`);
+  server.close(() => db.close());
 }
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
