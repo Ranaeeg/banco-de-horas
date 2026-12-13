@@ -1,43 +1,78 @@
+/* ===== Tipografia local (Kronos Assessoria) ===== */
+@font-face {
+  font-family: 'Manrope';
+  src: url('../fonts/manrope-variavel.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Marcellus';
+  src: url('../fonts/marcellus-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cinzel';
+  src: url('../fonts/cinzel-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ===== Tokens ===== */
 :root {
-  --bg: #f4f6fa;
+  --bg: #fbfaf7;
   --surface: #ffffff;
-  --surface-2: #f0f3f8;
-  --text: #172033;
-  --muted: #5d6779;
-  --border: #dde3ec;
-  --primary: #2563eb;
+  --surface-2: #eef4fc;
+  --text: #14233a;
+  --muted: #4a5a70;
+  --border: #e3e6eb;
+  --primary: #1e5aa8;
+  --primary-hover: #123a70;
   --primary-text: #ffffff;
-  --primary-soft: #e6eefe;
-  --pos: #0f7a45;
-  --pos-soft: #e3f5eb;
-  --neg: #c0262d;
-  --neg-soft: #fde8e8;
-  --warn: #8a5a00;
-  --warn-soft: #fff4d6;
-  --radius: 12px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 2px 8px rgba(16, 24, 40, 0.05);
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --primary-soft: #dceaf8;
+  --pos: #5e7a2e;
+  --pos-soft: #edf4e2;
+  --neg: #b4492f;
+  --neg-soft: #fcece8;
+  --warn: #8c6414;
+  --warn-soft: #faf2df;
+  --egeu-profundo: #123a70;
+  --areia: #c8962e;
+  --areia-clara: #e2b65c;
+  --heading: #123a70;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(20, 35, 58, 0.05), 0 4px 12px rgba(20, 35, 58, 0.04);
+  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Marcellus', Georgia, 'Times New Roman', serif;
+  --font-brand: 'Cinzel', Georgia, 'Times New Roman', serif;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f141c;
-    --surface: #171e29;
-    --surface-2: #1e2734;
-    --text: #e6ebf2;
-    --muted: #98a3b5;
-    --border: #2a3444;
-    --primary: #5b8ff9;
-    --primary-text: #0b1220;
-    --primary-soft: #1d2b47;
-    --pos: #4ccb8a;
-    --pos-soft: #143325;
-    --neg: #f47175;
-    --neg-soft: #3a1a1c;
-    --warn: #f3c05a;
-    --warn-soft: #3a2e12;
+    --bg: #0c1a2e;
+    --surface: #13253f;
+    --surface-2: #1a3254;
+    --text: #eef3fa;
+    --muted: #a9b8cc;
+    --border: #24395a;
+    --primary: #7fb0ee;
+    --primary-hover: #9bc3f4;
+    --primary-text: #0a1626;
+    --primary-soft: #1a3254;
+    --pos: #a6c46e;
+    --pos-soft: #1e2e1a;
+    --neg: #e9876d;
+    --neg-soft: #3a1f1a;
+    --warn: #e2b65c;
+    --warn-soft: #2e2412;
+    --egeu-profundo: #0a1626;
+    --heading: #eef3fa;
     --shadow: none;
   }
 }
@@ -61,11 +96,17 @@ h3 {
   line-height: 1.25;
   margin: 0 0 0.5rem;
 }
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--heading);
+}
 h1 {
-  font-size: 1.6rem;
+  font-size: 1.65rem;
 }
 h2 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
 }
 h3 {
   font-size: 1rem;
@@ -125,11 +166,15 @@ a {
 
 /* ===== Cabeçalho e navegação ===== */
 .app-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--egeu-profundo);
+  color: #dceaf8;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   position: sticky;
   top: 0;
   z-index: 20;
+}
+.app-header :focus-visible {
+  outline-color: var(--areia-clara);
 }
 .header-inner {
   max-width: 1180px;
@@ -143,12 +188,14 @@ a {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-weight: 700;
-  color: var(--text);
+  font-family: var(--font-brand);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ffffff;
   text-decoration: none;
 }
 .brand svg {
-  color: var(--primary);
+  color: #e2b65c;
 }
 .main-nav {
   display: flex;
@@ -158,17 +205,21 @@ a {
 .main-nav a {
   padding: 0.45rem 0.8rem;
   border-radius: 8px;
-  color: var(--muted);
+  color: #dceaf8;
   text-decoration: none;
   font-weight: 500;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 .main-nav a:hover {
-  background: var(--surface-2);
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 .main-nav a[aria-current='page'] {
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: #ffffff1a;
+  color: #ffffff;
+  box-shadow: inset 0 -2px 0 #e2b65c;
 }
 .user-box {
   display: flex;
@@ -178,10 +229,20 @@ a {
   min-width: 0;
 }
 .user-box #current-user {
+  color: #dceaf8;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 200px;
+}
+#logout {
+  color: #ffffff;
+  border-color: rgba(220, 234, 248, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+}
+#logout:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #dceaf8;
 }
 
 /* ===== Layout ===== */
@@ -338,7 +399,7 @@ textarea:focus {
   color: var(--primary-text);
 }
 .btn.primary:hover {
-  filter: brightness(1.08);
+  background: var(--primary-hover);
 }
 .btn.secondary {
   background: var(--primary-soft);
@@ -407,6 +468,15 @@ textarea:focus {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.big-number {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 400;
+  color: var(--heading);
+  margin: 0.25rem 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
 .balance.pos,
 .big-number.pos {
   color: var(--pos);
@@ -417,13 +487,6 @@ textarea:focus {
 }
 .balance.zero {
   color: var(--muted);
-}
-.big-number {
-  font-size: 2.6rem;
-  font-weight: 800;
-  margin: 0.25rem 0;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
 }
 .progress {
   height: 8px;
@@ -553,8 +616,14 @@ textarea:focus {
   gap: 0.25rem;
 }
 .stat strong {
-  font-size: 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.55rem;
+  color: var(--heading);
   font-variant-numeric: tabular-nums;
+}
+.stat strong .balance {
+  font-weight: 400;
 }
 .activity-list {
   margin: 0;
@@ -771,8 +840,8 @@ input[type='number'] {
     right: 0;
     bottom: 0;
     z-index: 30;
-    background: var(--surface);
-    border-top: 1px solid var(--border);
+    background: var(--egeu-profundo);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
     justify-content: space-around;
     padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
   }
@@ -896,6 +965,7 @@ input[type='number'] {
     --bg: #fff;
     --surface: #fff;
     --text: #000;
+    --heading: #000;
     --muted: #444;
     --border: #bbb;
     --shadow: none;
