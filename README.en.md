@@ -109,14 +109,15 @@ PowerShell.
 
 ### Configuration (`.env`)
 
-| Variable                                      | Default                  | Purpose                                                            |
-| --------------------------------------------- | ------------------------ | ------------------------------------------------------------------ |
-| `PORT` / `HOST`                               | `3000` / `127.0.0.1`     | Port and interface; `0.0.0.0` allows access from the local network |
-| `DB_PATH`                                     | `data/banco-de-horas.db` | SQLite database file (backup = copy the file)                      |
-| `TZ`                                          | `America/Sao_Paulo`      | Time zone that defines "today" and clock times                     |
-| `SESSION_TTL_HOURS`                           | `12`                     | Sign-in session length                                             |
-| `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `5` / `15`               | Limit on failed sign-in attempts                                   |
-| `NODE_ENV=production`                         |                          | Behind HTTPS: enables `Secure` cookies and HSTS                    |
+| Variable                                      | Default                  | Purpose                                                                 |
+| --------------------------------------------- | ------------------------ | ----------------------------------------------------------------------- |
+| `PORT` / `HOST`                               | `3000` / `127.0.0.1`     | Port and interface; `0.0.0.0` allows access from the local network      |
+| `IDLE_SHUTDOWN_MINUTES`                       | `3`                      | Idle minutes before shutting down when started via shortcut (`0` = off) |
+| `DB_PATH`                                     | `data/banco-de-horas.db` | SQLite database file (backup = copy the file)                           |
+| `TZ`                                          | `America/Sao_Paulo`      | Time zone that defines "today" and clock times                          |
+| `SESSION_TTL_HOURS`                           | `12`                     | Sign-in session length                                                  |
+| `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `5` / `15`               | Limit on failed sign-in attempts                                        |
+| `NODE_ENV=production`                         |                          | Behind HTTPS: enables `Secure` cookies and HSTS                         |
 
 ## Calculation rules
 
@@ -144,18 +145,27 @@ passwords of at least 6 characters and always at least one administrator.
 - Security headers via Helmet; the server is the only source of punch times.
 - Backup and restore under _Perfil_ (administrator) or by copying the database file.
 
+## Visual design
+
+The interface adopts the **Kronos Assessoria** visual identity: a marble, Aegean blue and golden
+sand palette, responsive layout (with a bottom navigation bar on mobile) and automatic light and
+dark theme support via `prefers-color-scheme`. The `Manrope`, `Marcellus` and `Cinzel` `.woff2`
+fonts are served locally from `public/fonts/` with no external CDN — 100% offline and compliant with
+Helmet's `'self'` `Content-Security-Policy`.
+
 ## Architecture
 
 ```
-public/          UI (HTML + CSS + ES-module JavaScript, no build step), served by the backend
+public/          UI (HTML + CSS + ES-module JavaScript and local .woff2 fonts in public/fonts/, no build step)
 shared/          Domain rules shared by server and UI (dates, calculations, validation)
 src/server/      REST API: Express 5, SQLite (node:sqlite), services, repositories and migrations
 src/cli/         Backup import command
-scripts/         README screenshots and Windows shortcuts/startup
+scripts/         README screenshots and Windows shortcuts/on-demand launcher
 test/            Domain and API tests (node:test)
 e2e/             End-to-end tests (Playwright)
 docs/adr/        Architecture decision records (in Portuguese)
 ```
 
-See [ADR 0001](docs/adr/0001-persistencia-local-sem-backend.md) (original browser-only version) and
-[ADR 0002](docs/adr/0002-backend-node-express-sqlite.md) (Node.js + SQLite backend).
+See [ADR 0001](docs/adr/0001-persistencia-local-sem-backend.md) (original browser-only version),
+[ADR 0002](docs/adr/0002-backend-node-express-sqlite.md) (Node.js + SQLite backend) and
+[ADR 0003](docs/adr/0003-lancador-windows-sob-demanda.md) (on-demand Windows launcher).

@@ -105,14 +105,15 @@ desativar). Para iniciar pelo PowerShell, use `scripts/windows/iniciar.ps1 -Abri
 
 ### Configuração (`.env`)
 
-| Variável                                      | Padrão                   | Para que serve                                               |
-| --------------------------------------------- | ------------------------ | ------------------------------------------------------------ |
-| `PORT` / `HOST`                               | `3000` / `127.0.0.1`     | Porta e interface; `0.0.0.0` libera o acesso pela rede local |
-| `DB_PATH`                                     | `data/banco-de-horas.db` | Arquivo do banco SQLite (backup = copiar o arquivo)          |
-| `TZ`                                          | `America/Sao_Paulo`      | Fuso que define "hoje" e o horário das batidas               |
-| `SESSION_TTL_HOURS`                           | `12`                     | Duração da sessão de login                                   |
-| `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `5` / `15`               | Limite de tentativas de login erradas                        |
-| `NODE_ENV=production`                         |                          | Atrás de HTTPS: liga cookie `Secure` e HSTS                  |
+| Variável                                      | Padrão                   | Para que serve                                                          |
+| --------------------------------------------- | ------------------------ | ----------------------------------------------------------------------- |
+| `PORT` / `HOST`                               | `3000` / `127.0.0.1`     | Porta e interface; `0.0.0.0` libera o acesso pela rede local            |
+| `IDLE_SHUTDOWN_MINUTES`                       | `3`                      | Minutos sem atividade para encerrar ao abrir pelo atalho (`0` desativa) |
+| `DB_PATH`                                     | `data/banco-de-horas.db` | Arquivo do banco SQLite (backup = copiar o arquivo)                     |
+| `TZ`                                          | `America/Sao_Paulo`      | Fuso que define "hoje" e o horário das batidas                          |
+| `SESSION_TTL_HOURS`                           | `12`                     | Duração da sessão de login                                              |
+| `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `5` / `15`               | Limite de tentativas de login erradas                                   |
+| `NODE_ENV=production`                         |                          | Atrás de HTTPS: liga cookie `Secure` e HSTS                             |
 
 ## Regras de cálculo
 
@@ -141,19 +142,28 @@ bloqueada; e-mail único, senha com no mínimo 6 caracteres e sempre pelo menos 
 - Cabeçalhos de segurança com Helmet; o servidor é a única fonte do horário das batidas.
 - Backup e restauração em _Perfil_ (administrador) ou copiando o arquivo do banco.
 
+## Padrão visual
+
+A interface adota a identidade **Kronos Assessoria**: paleta em tons de mármore, azul Egeu e areia
+dourada, layout responsivo (com barra inferior no celular) e suporte automático a tema claro e
+escuro via `prefers-color-scheme`. As fontes `Manrope`, `Marcellus` e `Cinzel` (`.woff2`) são
+servidas localmente em `public/fonts/`, sem CDN externa — 100% offline e compatível com a política
+`Content-Security-Policy` (`'self'`) do Helmet.
+
 ## Arquitetura
 
 ```
-public/          Interface (HTML + CSS + JavaScript em módulos, sem build), servida pelo backend
+public/          Interface (HTML + CSS + JavaScript em módulos e fontes .woff2 em public/fonts/, sem build)
 shared/          Regras de domínio usadas pelo servidor e pela interface (datas, cálculos, validações)
 src/server/      API REST: Express 5, SQLite (node:sqlite), serviços, repositórios e migrations
 src/cli/         Comando de importação de backups
-scripts/         Capturas do README e atalhos/inicialização do Windows
+scripts/         Capturas do README e atalhos/lançador sob demanda do Windows
 test/            Testes de domínio e de API (node:test)
 e2e/             Testes ponta a ponta (Playwright)
 docs/adr/        Decisões de arquitetura
 ```
 
 As decisões estão registradas em [ADR 0001](docs/adr/0001-persistencia-local-sem-backend.md) (versão
-original, só no navegador) e [ADR 0002](docs/adr/0002-backend-node-express-sqlite.md) (backend
-Node.js + SQLite).
+original, só no navegador), [ADR 0002](docs/adr/0002-backend-node-express-sqlite.md) (backend
+Node.js + SQLite) e [ADR 0003](docs/adr/0003-lancador-windows-sob-demanda.md) (lançador Windows sob
+demanda).
