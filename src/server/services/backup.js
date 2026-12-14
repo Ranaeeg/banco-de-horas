@@ -1,6 +1,6 @@
 /*
  * Exportação e importação de backup .json.
- * Importa o formato da versão só-navegador (schemaVersion 1, ADR 0001) e o desta versão (2).
+ * Importa o formato da versão só-navegador (schemaVersion 1, ADR 0001), o 2 (sem retornos) e o atual (3).
  * Mescla: usuários são identificados pelo e-mail (os já existentes são mantidos como estão); registros do
  * backup substituem os do mesmo dia; feriados entram se a data estiver livre. Tudo numa transação.
  */
@@ -20,7 +20,7 @@ function assertShape(data) {
   const ok =
     data &&
     typeof data === 'object' &&
-    [C.LEGACY_BACKUP_VERSION, C.BACKUP_VERSION].includes(data.schemaVersion) &&
+    C.BACKUP_VERSIONS.includes(data.schemaVersion) &&
     Array.isArray(data.users) &&
     data.users.length > 0 &&
     Array.isArray(data.entries) &&
@@ -68,6 +68,8 @@ export function createBackupService({ repos, clock, config, entries }) {
 
   /** Grava um registro do backup; um erro de validação ganha a data para o usuário achar a linha. */
   function writeImportedEntry(userId, e, actor) {
+    // Sem isto, um formato inesperado viraria "sem retornos" e apagaria os do dia.
+    if (e.returns !== undefined && !Array.isArray(e.returns)) throw badRequest(MSG.importInvalid);
     try {
       entries.write({
         userId,

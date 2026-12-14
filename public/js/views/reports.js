@@ -19,7 +19,7 @@ function rowTemplate(r) {
       <td data-label="Data"><strong>${time.formatDateBR(r.date)}</strong> <span class="muted">${time.weekdayName(r.date).slice(0, 3)}</span></td>
       <td data-label="Entrada">${ui.timeOrDash(e.clockIn)}</td>
       <td data-label="Intervalo">${brk}</td>
-      <td data-label="Saída">${ui.timeOrDash(e.clockOut)}</td>
+      <td data-label="Saída">${ui.timeOrDash(e.clockOut)}${ui.returnsNote(e)}</td>
       <td data-label="Trabalhado">${time.formatDuration(r.worked)}</td>
       <td data-label="Previsto">${time.formatDuration(r.expected)}</td>
       <td data-label="Saldo">${r.counted ? ui.balance(r.balance) : '<span class="muted">—</span>'}</td>

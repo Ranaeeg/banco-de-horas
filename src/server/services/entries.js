@@ -4,7 +4,7 @@
  */
 import crypto from 'node:crypto';
 import * as calc from '../../../shared/calc.js';
-import { C, MSG, PUNCH_FIELDS } from '../../../shared/constants.js';
+import { C, MSG, PUNCH_FIELDS, RETURN_PUNCHES } from '../../../shared/constants.js';
 import * as time from '../../../shared/time.js';
 import { validateEntry } from '../../../shared/validation.js';
 import { assertValid, badRequest, conflict, notFound } from '../errors.js';
@@ -13,7 +13,7 @@ import { assertAdmin, assertCanAccessUser, publicUser } from './policy.js';
 const MONTH_RE = /^\d{4}-\d{2}$/;
 
 /** Campos de conteúdo de um registro: é o que a auditoria compara e guarda. */
-export const ENTRY_FIELDS = Object.freeze(['dayType', ...PUNCH_FIELDS, 'activities']);
+export const ENTRY_FIELDS = Object.freeze(['dayType', ...PUNCH_FIELDS, 'returns', 'activities']);
 
 export const blankEntry = () => ({
   dayType: C.DAY_TYPES.WORK,
@@ -21,10 +21,20 @@ export const blankEntry = () => ({
   breakStart: null,
   breakEnd: null,
   clockOut: null,
+  returns: [],
   activities: '',
 });
 
-export const snapshot = (entry) => Object.fromEntries(ENTRY_FIELDS.map((f) => [f, entry[f]]));
+export const snapshot = (entry) =>
+  Object.fromEntries(ENTRY_FIELDS.map((f) => [f, f === 'returns' ? calc.returnsOf(entry) : entry[f]]));
+
+/** Retornos do corpo: linha totalmente vazia é descartada, horário vazio vira null. */
+export function returnsFromBody(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((r) => ({ start: (r && r.start) || null, end: (r && r.end) || null }))
+    .filter((r) => r.start || r.end);
+}
 
 /** Converte o corpo recebido em um registro completo: horário vazio vira null, texto é aparado. */
 export function entryFromBody(body) {
@@ -35,12 +45,13 @@ export function entryFromBody(body) {
   return {
     ...blankEntry(),
     ...times,
+    returns: returnsFromBody(source.returns),
     dayType: source.dayType,
     activities: typeof source.activities === 'string' ? source.activities.trim() : '',
   };
 }
 
-const sameContent = (a, b) => ENTRY_FIELDS.every((f) => a[f] === b[f]);
+const sameContent = (a, b) => JSON.stringify(snapshot(a)) === JSON.stringify(snapshot(b));
 
 export function createEntryService({ repos, clock, ledger }) {
   function findUserOrFail(id) {
@@ -63,6 +74,16 @@ export function createEntryService({ repos, clock, ledger }) {
     });
   }
 
+  /** Um retorno que passa da meia-noite não pode cobrir a entrada do dia seguinte. */
+  function assertNoNeighborOverlap(userId, date, content) {
+    const covers = (end, entry) => end !== null && entry?.clockIn && time.toMinutes(entry.clockIn) < end;
+    const previous = repos.entries.find(userId, time.addDays(date, -1));
+    const next = repos.entries.find(userId, time.addDays(date, 1));
+    if (covers(calc.overnightEnd(previous), content) || covers(calc.overnightEnd(content), next)) {
+      throw badRequest(MSG.overlapsNeighbor);
+    }
+  }
+
   /**
    * Grava o conteúdo completo de um dia (valida, faz upsert e audita). Não verifica permissão:
    * quem chama já verificou. Usado também pela aprovação de ajustes e pela importação.
@@ -74,6 +95,7 @@ export function createEntryService({ repos, clock, ledger }) {
     return repos.tx(() => {
       const existing = repos.entries.find(userId, date);
       if (existing && sameContent(existing, content)) return existing;
+      assertNoNeighborOverlap(userId, date, content);
       const stamp = now.toISOString();
       const saved = repos.entries.upsert({
         ...snapshot(content),
@@ -168,20 +190,44 @@ export function createEntryService({ repos, clock, ledger }) {
     return write({ userId, date, content, actor, source: C.AUDIT_SOURCES.ACTIVITIES });
   }
 
-  /** Batida em tempo real com o relógio do servidor: grava a hora atual no próximo campo da jornada de hoje. */
+  /** Conteúdo do dia com a batida aplicada. */
+  function punched(current, field, hhmm) {
+    const content = current ? snapshot(current) : blankEntry();
+    if (field === 'returnIn') return { ...content, returns: [...content.returns, { start: hhmm, end: null }] };
+    if (field === 'returnOut') {
+      const open = content.returns.at(-1);
+      return { ...content, returns: [...content.returns.slice(0, -1), { start: open.start, end: hhmm }] };
+    }
+    return { ...content, [field]: hhmm };
+  }
+
+  /**
+   * Batida em tempo real com o relógio do servidor, na jornada de hoje. A exceção é a saída de um retorno
+   * iniciado ontem e ainda aberto: ela encerra o dia em que o retorno começou.
+   */
   function punch(actor, field) {
-    if (!PUNCH_FIELDS.includes(field)) throw badRequest(MSG.punchInvalidField);
+    if (!PUNCH_FIELDS.includes(field) && !RETURN_PUNCHES.includes(field)) throw badRequest(MSG.punchInvalidField);
     const now = clock.now();
     const today = time.todayISO(now);
-    const current = repos.entries.find(actor.id, today);
-    if (calc.isOffDay(current) || !calc.nextPunches(current, true).includes(field)) {
-      throw conflict(MSG.punchNotAllowed);
+    let date = today;
+    let current = repos.entries.find(actor.id, today);
+    let allowed = !calc.isOffDay(current) && calc.nextPunches(current, true).includes(field);
+    // Só enquanto o dia novo não começou: depois disso o horário já pertence a hoje.
+    if (field === 'returnOut' && !allowed && !current?.clockIn) {
+      const yesterday = repos.entries.find(actor.id, time.addDays(today, -1));
+      if (calc.carriedReturn(yesterday, today, time.nowMinutes(now))) {
+        current = yesterday;
+        date = yesterday.date;
+        allowed = true;
+      }
     }
+    if (!allowed) throw conflict(MSG.punchNotAllowed);
+
     const hhmm = time.nowHHMM(now);
-    const content = { ...(current ? snapshot(current) : blankEntry()), [field]: hhmm };
+    const content = punched(current, field, hhmm);
     // A única forma de uma batida permitida falhar na validação é repetir o mesmo minuto da anterior.
-    if (validateEntry({ ...content, date: today }, today).length) throw conflict(MSG.punchTooSoon);
-    const entry = write({ userId: actor.id, date: today, content, actor, source: C.AUDIT_SOURCES.PUNCH });
+    if (validateEntry({ ...content, date }, today).length) throw conflict(MSG.punchTooSoon);
+    const entry = write({ userId: actor.id, date, content, actor, source: C.AUDIT_SOURCES.PUNCH });
     return { entry, field, time: hhmm };
   }
 

@@ -1,4 +1,5 @@
 /* Primitivas de interface reutilizadas por todas as telas, incluindo os estados carregando, vazio e erro. */
+import { returnsText } from '/shared/calc.js';
 import { C, MSG } from '/shared/constants.js';
 import * as time from '/shared/time.js';
 import { ApiError } from '../api.js';
@@ -9,6 +10,12 @@ export const esc = (value) => String(value == null ? '' : value).replace(/[&<>"'
 export const balanceClass = (min) => (min > 0 ? 'pos' : min < 0 ? 'neg' : 'zero');
 export const balance = (min) => `<span class="balance ${balanceClass(min)}">${time.formatDuration(min, true)}</span>`;
 export const timeOrDash = (v) => (v ? esc(v) : '<span class="muted">--:--</span>');
+
+/** Linha discreta com os retornos ao trabalho, para acompanhar o horário de saída nas tabelas. */
+export const returnsNote = (entry) => {
+  const text = returnsText(entry);
+  return text ? `<small class="returns-note muted">Retorno ${esc(text)}</small>` : '';
+};
 
 export function toast(message, type = 'success') {
   const host = document.getElementById('toasts');

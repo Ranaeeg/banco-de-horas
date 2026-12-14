@@ -22,6 +22,14 @@ The _Hoje_ (Today) card shows hours worked live and progress toward the daily sc
 _Banco de horas_ card shows the accumulated balance (green = credit, red = debit) plus the week's
 and month's balances. The **daily report** (activities performed) is written right there.
 
+Back at work after clocking out? The **Registrar retorno ao trabalho** button opens a new period, closed with
+**Registrar nova saída**. Time away does not count. A forgotten return is added in **Ponto**, under **Retornos ao
+trabalho**; if it crosses midnight (up to 12 hours), it counts on the day it started.
+
+|          Return in progress          |          Adding a forgotten return          |
+| :----------------------------------: | :-----------------------------------------: |
+| ![Home](docs/img/retorno-inicio.png) | ![Time records](docs/img/retorno-ponto.png) |
+
 ### 2. Fixing a day
 
 Forgot to clock in? On **Ponto** (Time records) employees see the month's records and send an
@@ -62,6 +70,15 @@ for everyone.
 </details>
 
 > Screenshots are generated automatically with `npm run capturas`.
+
+### 6. Automatic backup
+
+On startup the system copies the database to `data/backups` (set `BACKUP_DIR` to change it), at most once a day,
+checks the copy and keeps the last 30. Administrators see the date of the copy on the **Início** screen, or a
+warning if it fails. To restore: stop the server, copy the chosen file over `data/banco-de-horas.db` and delete
+the `-wal` and `-shm` files.
+
+![Backup status on the administrator screen](docs/img/backup.png)
 
 ## Getting started
 
@@ -113,7 +130,7 @@ PowerShell.
 | --------------------------------------------- | ------------------------ | ----------------------------------------------------------------------- |
 | `PORT` / `HOST`                               | `3000` / `127.0.0.1`     | Port and interface; `0.0.0.0` allows access from the local network      |
 | `IDLE_SHUTDOWN_MINUTES`                       | `3`                      | Idle minutes before shutting down when started via shortcut (`0` = off) |
-| `DB_PATH`                                     | `data/banco-de-horas.db` | SQLite database file (backup = copy the file)                           |
+| `DB_PATH`                                     | `data/banco-de-horas.db` | SQLite database file                                                    |
 | `TZ`                                          | `America/Sao_Paulo`      | Time zone that defines "today" and clock times                          |
 | `SESSION_TTL_HOURS`                           | `12`                     | Sign-in session length                                                  |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `5` / `15`               | Limit on failed sign-in attempts                                        |

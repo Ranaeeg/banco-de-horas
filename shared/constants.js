@@ -1,12 +1,19 @@
 /* Constantes de domínio e todos os textos/mensagens visíveis ao usuário (fonte única, servidor e navegador). */
 
 export const PUNCH_FIELDS = Object.freeze(['clockIn', 'breakStart', 'breakEnd', 'clockOut']);
+/** Batidas dos retornos ao trabalho depois da saída (gravadas em entry.returns, não em campos fixos). */
+export const RETURN_PUNCHES = Object.freeze(['returnIn', 'returnOut']);
 
 export const C = Object.freeze({
   /** Versão do formato do backup .json exportado pela versão só-navegador (ADR 0001). */
   LEGACY_BACKUP_VERSION: 1,
   /** Versão do backup .json exportado por esta versão (inclui feriados e dias de trabalho). */
-  BACKUP_VERSION: 2,
+  BACKUP_VERSION: 3,
+  /** Versões de backup aceitas na importação. */
+  BACKUP_VERSIONS: Object.freeze([1, 2, 3]),
+  MAX_RETURNS: 10,
+  /** Um retorno pode virar a meia-noite, desde que não passe desta duração. */
+  MAX_OVERNIGHT_RETURN_MINUTES: 12 * 60,
   // Dias úteis padrão (0 = domingo ... 6 = sábado). Trabalho fora deles conta como hora extra integral.
   DEFAULT_WORKDAYS: Object.freeze([1, 2, 3, 4, 5]),
   WEEKDAYS: Object.freeze([0, 1, 2, 3, 4, 5, 6]),
@@ -29,12 +36,16 @@ export const C = Object.freeze({
     breakStart: 'Início do intervalo',
     breakEnd: 'Fim do intervalo',
     clockOut: 'Saída',
+    returnIn: 'Retorno ao trabalho',
+    returnOut: 'Saída do retorno',
   }),
   PUNCH_ACTION_LABELS: Object.freeze({
     clockIn: 'Registrar entrada',
     breakStart: 'Iniciar intervalo',
     breakEnd: 'Voltar do intervalo',
     clockOut: 'Registrar saída',
+    returnIn: 'Registrar retorno ao trabalho',
+    returnOut: 'Registrar nova saída',
   }),
   STATUS: Object.freeze({
     NONE: 'none',
@@ -86,6 +97,14 @@ export const MSG = Object.freeze({
   needBreakEnd: 'Informe o fim do intervalo antes de registrar a saída.',
   order: (cur, prev) => `${cur} deve ser posterior a ${prev}.`,
   textTooLong: (n) => `Texto muito longo (máximo de ${n} caracteres).`,
+  returnNeedsClockOut: 'O retorno ao trabalho exige a saída registrada.',
+  returnInvalid: (n) => `Retorno ${n}: informe os horários no formato HH:MM.`,
+  returnOverlap: (n) => `Retorno ${n}: o início deve ser posterior à saída anterior.`,
+  returnOrder: (n) => `Retorno ${n}: a saída deve ser posterior ao início (ou virar a meia-noite em até 12 horas).`,
+  returnOpen: (n) => `Retorno ${n}: informe a saída antes de lançar outro período.`,
+  returnOvernightLast: (n) => `Retorno ${n}: só o último período do dia pode passar da meia-noite.`,
+  overlapsNeighbor: 'O horário se sobrepõe a um retorno que passou da meia-noite no dia vizinho.',
+  tooManyReturns: (n) => `Máximo de ${n} retornos por dia.`,
   // ---- Validação de usuários ----
   nameRequired: 'Informe o nome completo (mínimo de 3 caracteres).',
   emailInvalid: 'Informe um e-mail válido.',
@@ -110,6 +129,7 @@ export const MSG = Object.freeze({
   reasonRequired: (n) => `Explique o motivo do ajuste (mínimo de ${n} caracteres).`,
   adjustmentPendingExists: 'Já existe uma solicitação pendente para esta data. Aguarde a análise.',
   adjustmentNotPending: 'Esta solicitação já foi analisada.',
+  adjustmentStale: 'Os retornos deste dia mudaram depois da solicitação. Rejeite e peça um novo ajuste.',
   adjustmentRequested: 'Solicitação de ajuste enviada ao administrador.',
   adjustmentApproved: 'Solicitação aprovada e registro atualizado.',
   adjustmentRejected: 'Solicitação rejeitada.',
@@ -135,6 +155,8 @@ export const MSG = Object.freeze({
     `Backup importado: ${s.usersCreated} usuário(s) criado(s), ${s.usersKept} já existente(s), ${s.entries} registro(s), ${s.holidays} feriado(s).`,
   confirmImport:
     'Importar o backup? Usuários são identificados pelo e-mail; registros do backup substituem os do mesmo dia. Continuar?',
+  backupFailed: 'O backup automático falhou. Confira a pasta de backups e o arquivo data/logs/servidor-erros.log.',
+  backupDone: (date) => `Backup automático feito em ${date}.`,
   // ---- Ponto ----
   punchNotAllowed: 'Esta batida não é possível no estado atual da jornada. Atualize a página.',
   punchTooSoon: 'Aguarde pelo menos 1 minuto entre dois registros.',
@@ -147,6 +169,8 @@ export const MSG = Object.freeze({
   activitiesSaved: 'Relatório do dia salvo.',
   punched: (label, hhmm) => `${label} registrada às ${hhmm}.`,
   confirmClockOut: (hhmm) => `Encerrar a jornada de hoje às ${hhmm}?`,
+  confirmReturnIn: (hhmm) => `Registrar retorno ao trabalho às ${hhmm}?`,
+  confirmReturnOut: (hhmm) => `Registrar a saída do retorno às ${hhmm}?`,
   confirmOpenExisting: (date) => `Já existe um registro em ${date}. Deseja abri-lo para edição?`,
   confirmOverwrite: (date) => `Já existe um registro em ${date}. Substituir pelos dados do formulário?`,
   confirmDeleteEntry: (date) => `Excluir o registro de ${date}? Esta ação não pode ser desfeita.`,

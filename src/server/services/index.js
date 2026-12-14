@@ -9,7 +9,7 @@ import { createLedger } from './ledger.js';
 import { createReportService } from './reports.js';
 import { createUserService } from './users.js';
 
-export function createServices({ repos, clock, config }) {
+export function createServices({ repos, clock, config, backupStatus }) {
   const ledger = createLedger({ repos });
   const auth = createAuthService({ repos, clock, config });
   const entries = createEntryService({ repos, clock, ledger });
@@ -17,7 +17,7 @@ export function createServices({ repos, clock, config }) {
     auth,
     entries,
     users: createUserService({ repos, clock, auth, ledger }),
-    dashboard: createDashboardService({ repos, clock, ledger }),
+    dashboard: createDashboardService({ repos, clock, ledger, backupStatus }),
     reports: createReportService({ repos, clock, ledger }),
     holidays: createHolidayService({ repos, clock }),
     adjustments: createAdjustmentService({ repos, clock, entries }),

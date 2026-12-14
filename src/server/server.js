@@ -1,5 +1,6 @@
 /* Ponto de entrada: lê a configuração, abre o banco, aplica migrations e sobe o servidor HTTP. */
 import { loadConfig } from './config.js';
+import { autoBackup } from './db/backup.js';
 import { migrate, openDatabase } from './db/database.js';
 import { createLogger } from './logger.js';
 
@@ -9,11 +10,15 @@ process.env.TZ = config.timeZone;
 const logger = createLogger(config.logLevel);
 
 const { createApp } = await import('./app.js');
+// Antes das migrations: a cópia do dia preserva o banco como estava.
+const backupStatus = autoBackup({ dbPath: config.dbPath, dir: config.backupDir, keep: config.backupKeep });
+if (backupStatus && !backupStatus.ok) logger.error(`Backup automático falhou: ${backupStatus.error}`);
+
 const db = openDatabase(config.dbPath);
 const applied = migrate(db);
 if (applied.length) logger.info(`Migrations aplicadas: ${applied.join(', ')}`);
 
-const { app } = createApp({ db, config, logger });
+const { app } = createApp({ db, config, logger, backupStatus });
 const server = app.listen(config.port, config.host, () => {
   armIdleTimer();
   const { port } = server.address();

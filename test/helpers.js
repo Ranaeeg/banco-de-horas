@@ -64,12 +64,12 @@ function createClient(base) {
   };
 }
 
-export async function startServer({ now = '2026-12-02T09:00:00-03:00', env = {} } = {}) {
+export async function startServer({ now = '2026-12-02T09:00:00-03:00', env = {}, backupStatus } = {}) {
   const clock = fixedClock(now);
   const config = loadConfig({ DB_PATH: ':memory:', BCRYPT_ROUNDS: '4', LOG_LEVEL: 'silent', ...env });
   const db = openDatabase(config.dbPath);
   migrate(db);
-  const { app, services, repos } = createApp({ db, config, clock, logger: createLogger('silent') });
+  const { app, services, repos } = createApp({ db, config, clock, backupStatus, logger: createLogger('silent') });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });

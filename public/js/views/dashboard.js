@@ -1,4 +1,5 @@
 /* Dashboard: status do dia, batida de ponto (relógio do servidor), saldo acumulado e relatório do dia. */
+import { returnsOf } from '/shared/calc.js';
 import { C, MSG } from '/shared/constants.js';
 import * as time from '/shared/time.js';
 import { api } from '../api.js';
@@ -6,19 +7,35 @@ import * as ui from '../ui/ui.js';
 
 const { esc } = ui;
 
+/** Batidas que pedem confirmação antes de gravar. */
+const CONFIRMATIONS = Object.freeze({
+  clockOut: MSG.confirmClockOut,
+  returnIn: MSG.confirmReturnIn,
+  returnOut: MSG.confirmReturnOut,
+});
+
 const progressPct = (day) => (day.expected ? Math.min(100, Math.round((day.worked / day.expected) * 100)) : 100);
 
 function punchButtons(s) {
   if (!s.nextPunches.length) {
     return '<p class="muted">Jornada de hoje encerrada. Ajustes podem ser feitos em <a href="#/ponto">Registro de ponto</a>.</p>';
   }
-  return s.nextPunches
-    .map(
-      (field, i) => `
-      <button class="btn ${i === 0 ? 'primary big' : 'secondary big'}" type="button" data-punch="${field}">
+  const note = s.carried
+    ? `<p class="alert warn">O retorno iniciado ontem às ${esc(s.carried.start)} continua aberto.</p>`
+    : s.nextPunches[0] === 'returnIn'
+      ? '<p class="muted">Jornada de hoje encerrada. Precisou voltar ao trabalho?</p>'
+      : '';
+  const main = (field, i) => (i === 0 && field !== 'returnIn' ? 'primary big' : 'secondary big');
+  return (
+    note +
+    s.nextPunches
+      .map(
+        (field, i) => `
+      <button class="btn ${main(field, i)}" type="button" data-punch="${field}">
         ${esc(C.PUNCH_ACTION_LABELS[field])}</button>`,
-    )
-    .join('');
+      )
+      .join('')
+  );
 }
 
 function alerts(s, isAdmin) {
@@ -33,7 +50,8 @@ function alerts(s, isAdmin) {
     ? `<div class="alert info" role="status"><a href="#/ajustes">${s.pendingAdjustments} solicitação(ões) de ajuste
         aguardando análise</a>.</div>`
     : '';
-  return open + pending;
+  const backup = s.backup && !s.backup.ok ? `<div class="alert warn" role="alert">${esc(MSG.backupFailed)}</div>` : '';
+  return backup + open + pending;
 }
 
 function recentList(rows) {
@@ -63,6 +81,12 @@ function template(s, isAdmin) {
   const times = C.PUNCH_FIELDS.map(
     (f) => `<div><dt>${esc(C.PUNCH_LABELS[f])}</dt><dd data-time="${f}">${ui.timeOrDash(e[f])}</dd></div>`,
   ).join('');
+  const returns = returnsOf(s.entry)
+    .map(
+      (r) => `<div><dt>${esc(C.PUNCH_LABELS.returnIn)}</dt><dd>${ui.timeOrDash(r.start)}</dd></div>
+        <div><dt>${esc(C.PUNCH_LABELS.returnOut)}</dt><dd>${ui.timeOrDash(r.end)}</dd></div>`,
+    )
+    .join('');
   return `
     <header class="page-head">
       <div>
@@ -85,7 +109,7 @@ function template(s, isAdmin) {
         }</p>
         <div class="progress" role="progressbar" aria-label="Progresso da jornada" aria-valuemin="0" aria-valuemax="100"
           aria-valuenow="${progressPct(s.day)}"><span data-live="progress"></span></div>
-        <dl class="times">${times}</dl>
+        <dl class="times">${times}${returns}</dl>
         <div class="punch-actions">${punchButtons(s)}</div>
         <p class="hint" data-live="status" aria-live="polite"></p>
       </section>
@@ -99,6 +123,7 @@ function template(s, isAdmin) {
           <div><dt>Saldo do mês</dt><dd>${ui.balance(s.month.balance)}</dd></div>
         </dl>
         <p class="hint">O dia de hoje entra no saldo após o registro de saída.</p>
+        ${s.backup?.ok ? `<p class="hint">${esc(MSG.backupDone(time.formatDateBR(s.backup.date)))}</p>` : ''}
       </section>
 
       <section class="card activities" aria-labelledby="act-title">
@@ -135,11 +160,14 @@ export async function render(root, ctx) {
   let state = null;
   // Diferença entre o relógio do servidor e o do navegador: só para mostrar a hora na confirmação.
   let clockOffsetMs = 0;
+  // Dia a que o relatório em edição pertence: não muda se a meia-noite passar com a tela aberta.
+  let formDate = '';
 
   const serverNow = () => new Date(Date.now() + clockOffsetMs);
 
   const draw = (s) => {
     state = s;
+    formDate = s.today;
     clockOffsetMs = new Date(s.serverTime).getTime() - Date.now();
     root.innerHTML = template(s, isAdmin);
     setProgress(root, s.day);
@@ -148,8 +176,9 @@ export async function render(root, ctx) {
   /** Recarrega preservando o texto do relatório em edição. */
   async function reload() {
     const draft = root.querySelector('#activities')?.value;
+    const draftDate = formDate;
     draw(await api.dashboard());
-    if (draft !== undefined) root.querySelector('#activities').value = draft;
+    if (draft !== undefined && draftDate === formDate) root.querySelector('#activities').value = draft;
   }
 
   // Atualiza só os números da jornada em andamento, sem redesenhar o formulário em edição.
@@ -169,8 +198,10 @@ export async function render(root, ctx) {
   async function doPunch(button) {
     const field = button.dataset.punch;
     if (
-      field === 'clockOut' &&
-      !(await ui.confirm(MSG.confirmClockOut(time.nowHHMM(serverNow())), { confirmLabel: 'Registrar saída' }))
+      CONFIRMATIONS[field] &&
+      !(await ui.confirm(CONFIRMATIONS[field](time.nowHHMM(serverNow())), {
+        confirmLabel: C.PUNCH_ACTION_LABELS[field],
+      }))
     ) {
       return;
     }
@@ -192,7 +223,7 @@ export async function render(root, ctx) {
     if (ev.target.id !== 'activities-form') return;
     ev.preventDefault();
     const form = ev.target;
-    const saved = await ui.submit(form, () => api.saveActivities(state.user.id, state.today, form.activities.value));
+    const saved = await ui.submit(form, () => api.saveActivities(state.user.id, formDate, form.activities.value));
     if (saved) ui.toast(MSG.activitiesSaved);
   });
 

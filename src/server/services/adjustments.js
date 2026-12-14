@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import { C, MSG } from '../../../shared/constants.js';
 import * as time from '../../../shared/time.js';
+import * as calc from '../../../shared/calc.js';
 import { validateEntry, validateReason } from '../../../shared/validation.js';
 import { assertValid, badRequest, conflict, notFound } from '../errors.js';
 import { entryFromBody, snapshot } from './entries.js';
@@ -68,6 +69,10 @@ export function createAdjustmentService({ repos, clock, entries }) {
     const note = body && typeof body.note === 'string' ? body.note.trim() : '';
     return repos.tx(() => {
       const request = pendingOrFail(id);
+      // Um retorno batido depois do pedido não pode ser apagado pela aprovação.
+      const existing = repos.entries.find(request.userId, request.date);
+      const asked = JSON.stringify(calc.returnsOf(request.current));
+      if (JSON.stringify(calc.returnsOf(existing)) !== asked) throw conflict(MSG.adjustmentStale);
       entries.write({
         userId: request.userId,
         date: request.date,

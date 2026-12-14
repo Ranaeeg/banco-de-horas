@@ -1,5 +1,6 @@
 /* Relatório em PDF gerado no servidor (pdfkit, JS puro). Mesmo conteúdo da tela: resumo, horários e atividades. */
 import PDFDocument from 'pdfkit';
+import { returnsOf, workedMinutes } from '../../../shared/calc.js';
 import { C } from '../../../shared/constants.js';
 import * as time from '../../../shared/time.js';
 
@@ -34,6 +35,12 @@ function cells(r) {
     r.counted ? time.formatDuration(r.balance, true) : '—',
     r.situation,
   ];
+}
+
+/** Linha complementar de um retorno: horários e duração nas colunas já existentes. */
+function returnCells(r) {
+  const minutes = r.end ? workedMinutes({ clockIn: '00:00', clockOut: '00:00', returns: [r] }) : null;
+  return ['   retorno', r.start, '', r.end || '…', minutes === null ? '—' : time.formatDuration(minutes), '', '', ''];
 }
 
 function drawRow(doc, values, { bold = false, colors = [] } = {}) {
@@ -150,6 +157,10 @@ export function reportToPdf(rep) {
     const colors = [];
     colors[6] = r.counted ? balanceColor(r.balance) : COLORS.muted;
     drawRow(doc, cells(r), { colors });
+    returnsOf(r.entry).forEach((ret) => {
+      ensureSpace(doc, ROW_HEIGHT, header);
+      drawRow(doc, returnCells(ret), { colors: Array(COLUMNS.length).fill(COLORS.muted) });
+    });
   });
   ensureSpace(doc, ROW_HEIGHT);
   drawRow(

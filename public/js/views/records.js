@@ -2,13 +2,20 @@
  * Registro de ponto: lista mensal e formulário de um dia.
  * Administrador: lançamento/edição manual direto. Colaborador: solicitação de ajuste (o administrador aprova).
  */
-import { workedMinutes } from '/shared/calc.js';
+import { returnsOf, returnsText, workedMinutes } from '/shared/calc.js';
 import { C, MSG } from '/shared/constants.js';
 import * as time from '/shared/time.js';
 import { api } from '../api.js';
 import * as ui from '../ui/ui.js';
 
 const { esc } = ui;
+
+const returnRow = (r = {}) => `
+  <div class="return-row">
+    <label>Retorno<input type="time" data-return="start" value="${esc(r.start)}"></label>
+    <label>Saída do retorno<input type="time" data-return="end" value="${esc(r.end)}"></label>
+    <button class="btn ghost small" type="button" data-action="remove-return">Remover</button>
+  </div>`;
 
 function formTemplate(isAdmin) {
   const timeInputs = C.PUNCH_FIELDS.map(
@@ -31,6 +38,12 @@ function formTemplate(isAdmin) {
         <label>Tipo do dia <select name="dayType">${ui.options(C.DAY_TYPE_LABELS, C.DAY_TYPES.WORK)}</select></label>
         ${timeInputs}
       </div>
+      <fieldset class="returns">
+        <legend>Retornos ao trabalho</legend>
+        <p class="hint">Voltou depois da saída? Lance cada período aqui; o tempo fora não conta.</p>
+        <div data-returns></div>
+        <button class="btn secondary small" type="button" data-action="add-return">+ Adicionar período</button>
+      </fieldset>
       <p class="hint" data-preview></p>
       <label>Atividades desenvolvidas
         <textarea name="activities" rows="4" placeholder="Tarefas concluídas, projetos, observações, pendências..."></textarea>
@@ -59,7 +72,7 @@ function listTemplate(data, isAdmin) {
             ${e.dayType === C.DAY_TYPES.OFF ? '<span class="badge">Folga</span>' : ''}${r.holiday ? `<span class="badge">${esc(r.holiday)}</span>` : ''}</td>
           <td data-label="Entrada">${ui.timeOrDash(e.clockIn)}</td>
           <td data-label="Intervalo">${brk}</td>
-          <td data-label="Saída">${ui.timeOrDash(e.clockOut)}</td>
+          <td data-label="Saída">${ui.timeOrDash(e.clockOut)}${ui.returnsNote(e)}</td>
           <td data-label="Trabalhado">${time.formatDuration(r.worked)}</td>
           <td data-label="Saldo">${r.pending ? '<span class="muted">em andamento</span>' : ui.balance(r.balance)}</td>
           <td class="row-actions"><button class="btn small ghost" type="button" data-edit="${r.date}"
@@ -79,7 +92,8 @@ function describe(snapshot) {
   if (snapshot.dayType === C.DAY_TYPES.OFF) return esc(C.DAY_TYPE_LABELS.off);
   const t = (v) => v || '--:--';
   const brk = snapshot.breakStart ? ` · intervalo ${t(snapshot.breakStart)}–${t(snapshot.breakEnd)}` : '';
-  return esc(`${t(snapshot.clockIn)} às ${t(snapshot.clockOut)}${brk}`);
+  const back = returnsText(snapshot);
+  return esc(`${t(snapshot.clockIn)} às ${t(snapshot.clockOut)}${brk}${back ? ` · retorno ${back}` : ''}`);
 }
 
 function historyTemplate(history) {
@@ -162,8 +176,15 @@ export async function render(root, ctx) {
       },
     );
 
+  const returnsHost = form.querySelector('[data-returns]');
+  const returnValues = () =>
+    Array.from(returnsHost.querySelectorAll('.return-row'), (row) => ({
+      start: row.querySelector('[data-return="start"]').value || null,
+      end: row.querySelector('[data-return="end"]').value || null,
+    })).filter((r) => r.start || r.end);
+
   function updatePreview() {
-    const v = ui.formValues(form);
+    const v = { ...ui.formValues(form), returns: returnValues() };
     const worked = workedMinutes(v, v.date === time.todayISO() ? time.nowMinutes() : null);
     form.querySelector('[data-preview]').textContent = v.clockIn
       ? `Total trabalhado: ${time.formatDuration(worked)}`
@@ -194,6 +215,7 @@ export async function render(root, ctx) {
     C.PUNCH_FIELDS.forEach((f) => {
       form[f].value = e[f] || '';
     });
+    returnsHost.innerHTML = returnsOf(e).map(returnRow).join('');
     form.activities.value = e.activities || '';
     if (form.reason) form.reason.value = '';
     setMode(day);
@@ -236,6 +258,7 @@ export async function render(root, ctx) {
       date: v.date,
       dayType: v.dayType,
       ...Object.fromEntries(C.PUNCH_FIELDS.map((f) => [f, v[f] || null])),
+      returns: returnValues(),
       activities: v.activities,
       reason: v.reason,
     };
@@ -289,6 +312,14 @@ export async function render(root, ctx) {
   form.addEventListener('input', updatePreview);
   form.addEventListener('click', (ev) => {
     const action = ev.target.closest('[data-action]')?.dataset.action;
+    if (action === 'add-return') {
+      returnsHost.insertAdjacentHTML('beforeend', returnRow());
+      returnsHost.lastElementChild.querySelector('input').focus();
+    }
+    if (action === 'remove-return') {
+      ev.target.closest('.return-row').remove();
+      updatePreview();
+    }
     if (action === 'delete') ui.guard(onDelete);
     if (action === 'history') ui.guard(() => openHistory(state.userId, state.loadedDate));
     if (action !== 'new') return;

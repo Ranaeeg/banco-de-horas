@@ -58,7 +58,8 @@ const clock = fixedClock(NOW);
 const config = loadConfig({ DB_PATH: ':memory:', BCRYPT_ROUNDS: '4', LOG_LEVEL: 'silent' });
 const db = openDatabase(config.dbPath);
 migrate(db);
-const { app } = createApp({ db, config, clock, logger: createLogger('silent') });
+const backupStatus = { ok: true, date: NOW.slice(0, 10) };
+const { app } = createApp({ db, config, clock, backupStatus, logger: createLogger('silent') });
 const server = await new Promise((resolve) => {
   const s = app.listen(0, '127.0.0.1', () => resolve(s));
 });
@@ -126,6 +127,22 @@ await admin('PUT', `/api/users/${users[0].id}/entries/2026-12-03`, {
   activities: 'Implantação do módulo de relatórios; reunião com o financeiro às 14h.',
 });
 
+// Retorno ao trabalho: Diego voltou na quarta à noite e hoje está em um retorno em andamento.
+const diegoEntry = (day, fields) =>
+  admin('PUT', `/api/users/${users[2].id}/entries/${day}`, {
+    dayType: 'work',
+    clockIn: '07:50',
+    breakStart: '12:00',
+    breakEnd: '13:00',
+    ...fields,
+  });
+await diegoEntry('2026-12-02', {
+  clockOut: '17:00',
+  returns: [{ start: '19:00', end: '21:00' }],
+  activities: 'Retorno para restabelecer o servidor de arquivos.',
+});
+await diegoEntry('2026-12-03', { clockOut: '14:00', returns: [{ start: '15:00', end: null }] });
+
 // Pedido de ajuste da Carla, pendente para a administradora.
 const carla = client();
 await carla('POST', '/api/auth/login', { email: WORKERS[1].email, password: WORKERS[1].password });
@@ -178,6 +195,7 @@ async function shoot(contextOptions, login, shots) {
 const desktop = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 };
 const bruno = { email: WORKERS[0].email, password: WORKERS[0].password };
 const ana = { email: ADMIN.email, password: ADMIN.password };
+const diego = { email: WORKERS[2].email, password: WORKERS[2].password };
 
 await shoot(desktop, null, [['login.png', '/']]);
 await shoot(desktop, bruno, [
@@ -201,6 +219,11 @@ await shoot(desktop, ana, [
   ['usuarios.png', '/#/usuarios'],
   ['feriados.png', '/#/feriados'],
 ]);
+await shoot(desktop, diego, [
+  ['retorno-inicio.png', '/#/dashboard'],
+  ['retorno-ponto.png', '/#/ponto?date=2026-12-02', (page) => page.locator('.return-row').first().waitFor()],
+]);
+await shoot(desktop, ana, [['backup.png', '/#/dashboard']]);
 await shoot({ ...devices['Pixel 7'] }, bruno, [['celular-inicio.png', '/#/dashboard']]);
 
 await browser.close();

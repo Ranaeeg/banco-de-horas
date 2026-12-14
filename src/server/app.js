@@ -12,9 +12,9 @@ import { createServices } from './services/index.js';
 const JSON_LIMIT = '100kb';
 const BACKUP_JSON_LIMIT = '20mb';
 
-export function createApp({ db, config, logger, clock = systemClock }) {
+export function createApp({ db, config, logger, clock = systemClock, backupStatus = null }) {
   const repos = createRepositories(db);
-  const services = createServices({ repos, clock, config });
+  const services = createServices({ repos, clock, config, backupStatus });
   const app = express();
 
   app.disable('x-powered-by');

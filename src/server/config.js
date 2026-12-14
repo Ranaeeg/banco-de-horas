@@ -8,6 +8,8 @@ const DEFAULTS = Object.freeze({
   PORT: 3000,
   HOST: '127.0.0.1',
   DB_PATH: 'data/banco-de-horas.db',
+  BACKUP_DIR: 'data/backups',
+  BACKUP_KEEP: 30,
   TZ: 'America/Sao_Paulo',
   SESSION_TTL_HOURS: 12,
   LOGIN_MAX_ATTEMPTS: 5,
@@ -52,6 +54,8 @@ export function loadConfig(env = process.env, { idleShutdown = false } = {}) {
     // ":memory:" é aceito para testes; caminhos relativos partem da raiz do projeto.
     dbPath: dbPath === ':memory:' ? dbPath : path.resolve(ROOT_DIR, dbPath),
     timeZone: env.TZ || DEFAULTS.TZ,
+    backupDir: path.resolve(ROOT_DIR, env.BACKUP_DIR || DEFAULTS.BACKUP_DIR),
+    backupKeep: intFrom(env, 'BACKUP_KEEP'),
     sessionTtlMs: intFrom(env, 'SESSION_TTL_HOURS') * 60 * 60 * 1000,
     loginMaxAttempts: intFrom(env, 'LOGIN_MAX_ATTEMPTS'),
     loginWindowMs: intFrom(env, 'LOGIN_WINDOW_MINUTES') * 60 * 1000,

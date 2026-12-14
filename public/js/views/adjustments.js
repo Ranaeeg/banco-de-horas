@@ -2,6 +2,7 @@
  * Solicitações de ajuste. Colaborador: acompanha e cancela os próprios pedidos (o pedido é feito em Ponto).
  * Administrador: analisa os pedidos de todos, comparando o registro atual com o proposto, e aprova ou rejeita.
  */
+import { returnsText } from '/shared/calc.js';
 import { C, MSG } from '/shared/constants.js';
 import * as time from '/shared/time.js';
 import { api } from '../api.js';
@@ -13,10 +14,10 @@ const STATUS_FILTERS = Object.freeze({ '': 'Todas', ...C.ADJUSTMENT_STATUS_LABEL
 
 function snapshotRow(label, s) {
   const cell = (v) => (v ? esc(v) : '<span class="muted">—</span>');
-  if (!s) return `<tr><th scope="row">${label}</th><td colspan="4" class="muted">sem registro</td></tr>`;
+  if (!s) return `<tr><th scope="row">${label}</th><td colspan="5" class="muted">sem registro</td></tr>`;
   if (s.dayType === C.DAY_TYPES.OFF)
-    return `<tr><th scope="row">${label}</th><td colspan="4">${esc(C.DAY_TYPE_LABELS.off)}</td></tr>`;
-  return `<tr><th scope="row">${label}</th>${C.PUNCH_FIELDS.map((f) => `<td data-label="${esc(C.PUNCH_LABELS[f])}">${cell(s[f])}</td>`).join('')}</tr>`;
+    return `<tr><th scope="row">${label}</th><td colspan="5">${esc(C.DAY_TYPE_LABELS.off)}</td></tr>`;
+  return `<tr><th scope="row">${label}</th>${C.PUNCH_FIELDS.map((f) => `<td data-label="${esc(C.PUNCH_LABELS[f])}">${cell(s[f])}</td>`).join('')}<td data-label="Retornos">${cell(returnsText(s))}</td></tr>`;
 }
 
 function cardTemplate(a, isAdmin) {
@@ -40,7 +41,7 @@ function cardTemplate(a, isAdmin) {
       <p><strong>Motivo:</strong> ${esc(a.reason)}</p>
       <p class="muted">Enviada em ${esc(time.formatDateTimeBR(a.createdAt))}</p>
       <table class="table compare">
-        <thead><tr><th></th>${C.PUNCH_FIELDS.map((f) => `<th>${esc(C.PUNCH_LABELS[f])}</th>`).join('')}</tr></thead>
+        <thead><tr><th></th>${C.PUNCH_FIELDS.map((f) => `<th>${esc(C.PUNCH_LABELS[f])}</th>`).join('')}<th>Retornos</th></tr></thead>
         <tbody>${snapshotRow('Atual', a.current)}${snapshotRow('Proposto', a.proposed)}</tbody>
       </table>
       ${a.proposed.activities ? `<p><strong>Atividades:</strong> ${esc(a.proposed.activities)}</p>` : ''}

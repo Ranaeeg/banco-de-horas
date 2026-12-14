@@ -1,4 +1,5 @@
 /* Relatório em CSV com ";" e BOM UTF-8, para abrir corretamente no Excel em português. */
+import { returnsText } from '../../../shared/calc.js';
 import { C } from '../../../shared/constants.js';
 import * as time from '../../../shared/time.js';
 
@@ -19,6 +20,7 @@ export function reportToCsv(rep) {
     'Saldo',
     'Situação',
     'Atividades',
+    'Retornos',
   ];
   const lines = rep.rows.map((r) => {
     const e = r.entry || {};
@@ -35,6 +37,7 @@ export function reportToCsv(rep) {
       r.counted ? time.formatDuration(r.balance, true) : '',
       r.situation,
       e.activities,
+      returnsText(e),
     ];
   });
   const meta = [['Colaborador', rep.user.name], ['Cargo', rep.user.jobTitle], ['Período', rep.period.title], []];

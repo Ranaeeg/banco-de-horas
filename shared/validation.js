@@ -7,6 +7,34 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const label = (field) => C.PUNCH_LABELS[field];
 const textLength = (v) => (typeof v === 'string' ? v.length : 0);
 
+/** Retornos: depois da saída, em ordem, sem sobreposição; só o último pode ficar aberto ou virar a noite. */
+function validateReturns(entry) {
+  const list = entry.returns || [];
+  if (!list.length) return [];
+  if (!entry.clockOut) return [MSG.returnNeedsClockOut];
+  if (list.length > C.MAX_RETURNS) return [MSG.tooManyReturns(C.MAX_RETURNS)];
+
+  const errors = [];
+  let previousEnd = time.toMinutes(entry.clockOut);
+  list.forEach((r, i) => {
+    const n = i + 1;
+    const last = n === list.length;
+    const start = time.toMinutes(r.start);
+    const end = time.toMinutes(r.end);
+    if (start === null || (r.end && end === null)) return errors.push(MSG.returnInvalid(n));
+    if (start <= previousEnd) errors.push(MSG.returnOverlap(n));
+    if (end === null) {
+      if (!last) errors.push(MSG.returnOpen(n));
+    } else if (end <= start) {
+      if (end === start || end + 24 * 60 - start > C.MAX_OVERNIGHT_RETURN_MINUTES) errors.push(MSG.returnOrder(n));
+      else if (!last) errors.push(MSG.returnOvernightLast(n));
+    }
+    previousEnd = end === null ? start : end;
+    return undefined;
+  });
+  return errors;
+}
+
 export function validateEntry(entry, todayIso) {
   if (!time.isISODate(entry.date)) return [MSG.invalidDate];
 
@@ -30,7 +58,7 @@ export function validateEntry(entry, todayIso) {
       errors.push(MSG.order(`${label(field)} (${entry[field]})`, `${label(prev)} (${entry[prev]})`));
     }
   });
-  return errors;
+  return [...errors, ...validateReturns(entry)];
 }
 
 const isValidWorkdays = (days) =>

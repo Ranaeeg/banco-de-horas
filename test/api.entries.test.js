@@ -45,7 +45,7 @@ describe('batida de ponto com o relógio do servidor', () => {
     const dash = (await ctx.worker.get('/api/dashboard')).body;
     assert.equal(dash.day.status, C.STATUS.DONE);
     assert.equal(dash.day.worked, 8 * 60 + 27);
-    assert.deepEqual(dash.nextPunches, []);
+    assert.deepEqual(dash.nextPunches, ['returnIn']);
     // Segunda e terça sem registro (faltas, -16h) + quarta +27min.
     assert.equal(dash.accumulated, -16 * 60 + 27);
   });

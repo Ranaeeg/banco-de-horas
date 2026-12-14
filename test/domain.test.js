@@ -118,7 +118,7 @@ describe('cálculo de horas e saldo', () => {
     assert.deepEqual(calc.nextPunches(entry(TODAY, '08:00', null, null, null), true), ['breakStart', 'clockOut']);
     assert.deepEqual(calc.nextPunches(entry(TODAY, '08:00', '12:00', null, null), true), ['breakEnd']);
     assert.deepEqual(calc.nextPunches(entry(TODAY, '08:00', '12:00', '13:00', null), true), ['clockOut']);
-    assert.deepEqual(calc.nextPunches(entry(TODAY, '08:00', '12:00', '13:00', '17:00'), true), []);
+    assert.deepEqual(calc.nextPunches(entry(TODAY, '08:00', '12:00', '13:00', '17:00'), true), ['returnIn']);
   });
 });
 

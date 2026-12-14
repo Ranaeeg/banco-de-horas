@@ -19,6 +19,14 @@ servidor. O cartão _Hoje_ mostra as horas trabalhadas ao vivo e o progresso da 
 _Banco de horas_ mostra o saldo acumulado (verde = crédito, vermelho = débito) e os saldos da
 semana e do mês. No mesmo lugar ele escreve o **relatório do dia** (atividades desenvolvidas).
 
+Voltou ao trabalho depois da saída? O botão **Registrar retorno ao trabalho** abre um novo período, encerrado
+em **Registrar nova saída**. O tempo fora não conta. Um retorno esquecido é lançado em **Ponto**, em **Retornos
+ao trabalho**; se passar da meia-noite (até 12 horas), conta no dia em que começou.
+
+|          Retorno em andamento          |           Lançar um retorno esquecido            |
+| :------------------------------------: | :----------------------------------------------: |
+| ![Início](docs/img/retorno-inicio.png) | ![Registro de ponto](docs/img/retorno-ponto.png) |
+
 ### 2. Corrigir um dia
 
 Esqueceu de bater o ponto? Na tela **Ponto** o colaborador vê os registros do mês e envia uma
@@ -59,6 +67,15 @@ prevista do dia para todos.
 </details>
 
 > As imagens usam dados fictícios e são geradas automaticamente com `npm run capturas`.
+
+### 6. Backup automático
+
+Ao iniciar, o sistema copia o banco para `data/backups` (configurável em `BACKUP_DIR`), no máximo uma vez por
+dia, confere a integridade da cópia e mantém as últimas 30. O administrador vê na tela **Início** a data da
+cópia, ou um aviso se ela falhar. Para restaurar: pare o servidor, copie o arquivo escolhido sobre
+`data/banco-de-horas.db` e apague os arquivos `-wal` e `-shm`.
+
+![Estado do backup na tela do administrador](docs/img/backup.png)
 
 ## Instalação
 
@@ -109,7 +126,7 @@ desativar). Para iniciar pelo PowerShell, use `scripts/windows/iniciar.ps1 -Abri
 | --------------------------------------------- | ------------------------ | ----------------------------------------------------------------------- |
 | `PORT` / `HOST`                               | `3000` / `127.0.0.1`     | Porta e interface; `0.0.0.0` libera o acesso pela rede local            |
 | `IDLE_SHUTDOWN_MINUTES`                       | `3`                      | Minutos sem atividade para encerrar ao abrir pelo atalho (`0` desativa) |
-| `DB_PATH`                                     | `data/banco-de-horas.db` | Arquivo do banco SQLite (backup = copiar o arquivo)                     |
+| `DB_PATH`                                     | `data/banco-de-horas.db` | Arquivo do banco SQLite                                                 |
 | `TZ`                                          | `America/Sao_Paulo`      | Fuso que define "hoje" e o horário das batidas                          |
 | `SESSION_TTL_HOURS`                           | `12`                     | Duração da sessão de login                                              |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_WINDOW_MINUTES` | `5` / `15`               | Limite de tentativas de login erradas                                   |
